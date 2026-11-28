@@ -148,11 +148,13 @@ namespace Beastkeeper
             GameCamera cam = GameCamera.instance;
             if (cam == null) return p.transform.position + p.transform.forward * Plugin.ThrowRange.Value;
             Vector3 from = cam.transform.position, fwd = cam.transform.forward;
-            RaycastHit[] hits = Physics.RaycastAll(from, fwd, 80f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            RaycastHit[] hits = Physics.RaycastAll(from, fwd, 80f, SolidMask() | BeastMask(), QueryTriggerInteraction.Ignore);
             float best = 80f;
             foreach (RaycastHit h in hits)
             {
                 if (h.collider == null || h.collider.GetComponentInParent<Player>() == p) continue;
+                // aim through a ship's ropes and plants, the same things the loop flies through
+                if (h.collider.GetComponentInParent<Character>() == null && !Blocks(h.collider, p)) continue;
                 if (h.distance < best) best = h.distance;
             }
             return from + fwd * best;
@@ -195,7 +197,6 @@ namespace Beastkeeper
             Character caught = null;
             bool down = false;
             float flown = 0f;
-            var hits = new List<RaycastHit>();
 
             while (flown < 3f && p != null)
             {
@@ -213,34 +214,46 @@ namespace Beastkeeper
                     vel = new Vector3(0f, Mathf.Min(vel.y, 0f), 0f);
                 }
 
-                // what the loop passes through on the way
+                // what the loop passes on the way: a beast within the loop's reach, or something solid it hits.
+                // Only solid things stop it (ground, rock, trunks, walls); a ship's ropes, plants and twigs don't.
                 Vector3 step = next - pos;
                 if (step.sqrMagnitude > 0.000001f)
                 {
-                    hits.Clear();
-                    hits.AddRange(Physics.SphereCastAll(pos, LoopRadius, step.normalized, step.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore));
-                    hits.Sort((x, y) => x.distance.CompareTo(y.distance));
-                    bool stop = false;
-                    foreach (RaycastHit h in hits)
+                    float beastAt = float.MaxValue, solidAt = float.MaxValue;
+                    Character beast = null;
+                    RaycastHit solid = default(RaycastHit);
+                    foreach (RaycastHit h in Physics.SphereCastAll(pos, CatchRadius, step.normalized, step.magnitude, BeastMask(), QueryTriggerInteraction.Ignore))
                     {
-                        if (h.collider == null) continue;
-                        Character c = h.collider.GetComponentInParent<Character>();
-                        if (c == p) continue;
-                        if (c != null && !c.IsPlayer() && !c.IsDead()) { caught = c; stop = true; break; }
-                        // ground, a tree, a wall or another player: the loop falls there
+                        Character c = h.collider != null ? h.collider.GetComponentInParent<Character>() : null;
+                        if (c == null || c == p || c.IsPlayer() || c.IsDead()) continue;
+                        if (h.distance < beastAt) { beastAt = h.distance; beast = c; }
+                    }
+                    foreach (RaycastHit h in Physics.SphereCastAll(pos, SolidRadius, step.normalized, step.magnitude, SolidMask(), QueryTriggerInteraction.Ignore))
+                    {
+                        if (!Blocks(h.collider, p)) continue;
                         if (h.distance <= 0f && h.point == Vector3.zero) continue;   // started inside: ignore
-                        next = h.point + h.normal * 0.05f;
+                        if (h.distance < solidAt) { solidAt = h.distance; solid = h; }
+                    }
+                    if (beast != null && beastAt <= solidAt) { caught = beast; pos = next; break; }
+                    if (solid.collider != null)
+                    {
+                        Plugin.Debug("[throw] the loop hit " + solid.collider.name + " (layer " + LayerMask.LayerToName(solid.collider.gameObject.layer) + ")");
+                        pos = solid.point + solid.normal * 0.05f;
                         down = true;
-                        stop = true;
                         break;
                     }
-                    if (stop) { pos = next; if (caught != null) break; if (down) break; }
                 }
                 pos = next;
 
-                // under the ground or the water: it landed
+                // on the water: a beast swimming just under the surface is caught there; else it lands
                 float ground = Ground(pos);
-                if (pos.y <= ground) { pos.y = ground; down = true; break; }
+                if (pos.y <= ground)
+                {
+                    pos.y = ground;
+                    down = true;
+                    caught = UnderWater(pos, p);
+                    break;
+                }
 
                 LayLoop(loop, pos, (vel.normalized + Vector3.up).normalized, LoopRadius, flown * 6f);
                 Rope.Lay(rope, hand, pos, Mathf.Clamp01(flown * 2f) * 0.4f);
@@ -287,6 +300,52 @@ namespace Beastkeeper
             }
             Destroy(rope, loop);
             _flying = false;
+        }
+
+        private const float CatchRadius = 0.8f;   // how close the loop must pass a beast to catch it
+        private const float SolidRadius = 0.15f;  // the rope itself: only a real obstacle stops it
+        private const float DiveDepth = 3f;       // how deep under the surface the loop still finds a swimmer
+        private static int _beastMask, _solidMask;
+
+        private static int BeastMask()
+        {
+            if (_beastMask == 0) _beastMask = LayerMask.GetMask("character", "character_net", "character_ghost", "character_noenv", "hitbox");
+            return _beastMask;
+        }
+
+        private static int SolidMask()
+        {
+            if (_solidMask == 0) _solidMask = LayerMask.GetMask("terrain", "static_solid", "piece", "Default");
+            return _solidMask;
+        }
+
+        // does this stop the loop? Not you, not a beast (caught separately), not anything that is part of a ship
+        private static bool Blocks(Collider col, Player p)
+        {
+            if (col == null) return false;
+            if (col.GetComponentInParent<Character>() != null) return false;
+            if (col.GetComponentInParent<Ship>() != null) return false;
+            return true;
+        }
+
+        // the loop fell on the water: the nearest beast swimming below it, if any
+        private static Character UnderWater(Vector3 at, Player p)
+        {
+            float water = ZoneSystem.instance != null ? ZoneSystem.instance.m_waterLevel : -1000f;
+            float ground = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(at) : at.y - 100f;
+            if (ground >= water) return null;   // that was land
+            Vector3 top = new Vector3(at.x, water, at.z), bottom = new Vector3(at.x, Mathf.Max(ground, water - DiveDepth), at.z);
+            Character best = null;
+            float bestD = float.MaxValue;
+            foreach (Collider col in Physics.OverlapCapsule(top, bottom, CatchRadius * 1.5f, BeastMask(), QueryTriggerInteraction.Ignore))
+            {
+                Character c = col.GetComponentInParent<Character>();
+                if (c == null || c == p || c.IsPlayer() || c.IsDead()) continue;
+                float d = Vector3.Distance(top, c.transform.position);
+                if (d < bestD) { bestD = d; best = c; }
+            }
+            if (best != null) Plugin.Debug("[throw] the loop sank onto " + best.GetHoverName() + " under the water");
+            return best;
         }
 
         internal static float Ground(Vector3 at)

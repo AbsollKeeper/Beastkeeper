@@ -48,6 +48,41 @@ namespace Beastkeeper
             return LastHarpooned.TryGetValue(c, out t) && Time.time - t < 1.5f;
         }
 
+        private static readonly FieldInfo HarpoonAttacker = AccessTools.Field(typeof(SE_Harpooned), "m_attacker");
+        private static readonly FieldInfo HarpoonBroken = AccessTools.Field(typeof(SE_Harpooned), "m_broken");
+        private static readonly FieldInfo SeTime = AccessTools.Field(typeof(StatusEffect), "m_time");
+        private static readonly FieldInfo SeTtl = AccessTools.Field(typeof(StatusEffect), "m_ttl");
+        private static readonly int RightItemKey = "RightItem".GetStableHashCode();
+
+        // The game lets go of a harpooned creature when the harpooner blocks or attacks. Swinging the lasso holds
+        // right-click (a block) and throwing it is an attack, so with the lasso in hand the line holds.
+        [HarmonyPatch(typeof(SE_Harpooned), "IsDone"), HarmonyPrefix]
+        private static bool KeepLineForLasso(SE_Harpooned __instance, ref bool __result)
+        {
+            if (!Plugin.Enabled.Value || HarpoonAttacker == null || HarpoonBroken == null || SeTime == null || SeTtl == null) return true;
+            Player p = HarpoonAttacker.GetValue(__instance) as Player;
+            if (p == null || !HoldsLasso(p)) return true;
+            float ttl = (float)SeTtl.GetValue(__instance), time = (float)SeTime.GetValue(__instance);
+            __result = (ttl > 0f && time > ttl) || (bool)HarpoonBroken.GetValue(__instance);
+            return false;
+        }
+
+        private static bool HoldsLasso(Player p)
+        {
+            if (p == Player.m_localPlayer) return Lasso.Set.Equipped(p) > 0;
+            ZNetView nv = p.GetComponent<ZNetView>();   // another player: what their hands show
+            return nv != null && nv.IsValid() && Lasso.Set.HasPrefab(nv.GetZDO().GetInt(RightItemKey, 0));
+        }
+
+        // the lasso has it: the harpoon line goes, so the tug of war is between you and the beast only
+        internal static void Unharpoon(Character c)
+        {
+            SEMan se = c != null ? c.GetSEMan() : null;
+            if (se == null || HarpoonBroken == null) return;
+            foreach (StatusEffect e in se.GetStatusEffects())
+                if (e is SE_Harpooned) { HarpoonBroken.SetValue(e, true); Plugin.Debug("[sea] harpoon line let go: " + c.GetHoverName() + " is on the lasso"); }
+        }
+
         // ---------------------------------------------------------------- riding
 
         internal static void OnRide(Character c)

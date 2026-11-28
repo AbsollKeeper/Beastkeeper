@@ -41,7 +41,7 @@ Any lasso holds an animal that is already tamed, whatever its tier. The **Beast 
 
 **Trap.** Place a trap from the hotbar. It holds a wild animal for a few seconds, even an alerted one. That's long enough to throw the lasso. E picks the trap up, and Shift + E sets it again.
 
-**Tame.** With an animal on your lasso, look at it and press the halter's hotbar key. It's tamed at once.
+**Tame.** With an animal on your lasso, press the halter's hotbar key. It goes on the animal you look at, or, if you aren't looking at one, on the animal on your rope (handy for a serpent under the water). Putting it on takes a moment, then the animal is tamed.
 
 **Saddle and ride.** Look at a tamed animal and press the saddle's hotbar key.
 - **E** gets on and gets off. You land beside the animal.
@@ -69,7 +69,7 @@ Any lasso holds an animal that is already tamed, whatever its tier. The **Beast 
 
 **Breed hares.** Tamed hares have babies. Each baby gets its own fur colour for life: any hue, pale or strong, or white, grey or black. Now and then one is born with glowing fur.
 
-**The sea serpent.** Hit it with the Abyssal Harpoon, then throw the lasso while it's still hooked. Tame it with a halter and ride it across the sea. It needs fish to keep its speed, and you can only get off near land or a ship.
+**The sea serpent.** Hit it with the Abyssal Harpoon, then switch to the lasso: the harpoon line holds while the lasso is in your hand, and the loop catches the serpent even under the water. Tame it with a halter, put a saddle on it (Leather is enough; it doesn't show) and ride it across the sea. It needs fish to keep its speed, and you can only get off near land or a ship.
 
 **Drakes.** Wild drakes can't be caught: tamed ones hatch from **Moder's eggs**, the dragon eggs in the drake nests of the Mountains, once Moder is dead.
 
@@ -153,7 +153,7 @@ Qualquer laço segura um animal já domado, de qualquer tier. O **Totem das Fera
 
 **Armadilha.** Coloque pela barra de atalhos. Ela segura um animal selvagem por alguns segundos, mesmo alerta. É o tempo de jogar o laço. E recolhe a armadilha e Shift + E arma de novo.
 
-**Domar.** Com um animal no laço, olhe para ele e aperte a tecla do cabresto na barra de atalhos. Ele fica domado na hora.
+**Domar.** Com um animal no laço, aperte a tecla do cabresto na barra de atalhos. Ele vai no animal que você está olhando ou, se não estiver olhando para nenhum, no animal do seu laço (bom para uma serpente embaixo da água). Colocar leva um instante, e aí o animal fica domado.
 
 **Selar e montar.** Olhe para um animal domado e aperte a tecla da sela na barra de atalhos.
 - **E** sobe e desce. Você desce do lado do animal.
@@ -181,7 +181,7 @@ Qualquer laço segura um animal já domado, de qualquer tier. O **Totem das Fera
 
 **Criar lebres.** Lebres domadas têm filhotes. Cada filhote nasce com uma cor de pelo própria para a vida toda: qualquer cor, clara ou forte, ou branca, cinza ou preta. De vez em quando nasce um com o pelo brilhando.
 
-**A serpente marinha.** Acerte com o Arpão Abissal e jogue o laço enquanto ela ainda está fisgada. Dome com um cabresto e atravesse o mar montado nela. Ela precisa de peixe para manter a velocidade, e você só desce perto de terra ou de um barco.
+**A serpente marinha.** Acerte com o Arpão Abissal e troque para o laço: a corda do arpão segura enquanto o laço está na sua mão, e o laço pega a serpente mesmo embaixo da água. Dome com um cabresto, coloque uma sela (a de couro basta; ela não aparece) e atravesse o mar montado nela. Ela precisa de peixe para manter a velocidade, e você só desce perto de terra ou de um barco.
 
 **Drakes.** Drakes selvagens não podem ser capturados: os domados nascem dos **ovos da Moder**, os ovos de dragão nos ninhos de drake das Montanhas, depois que a Moder morre.
 

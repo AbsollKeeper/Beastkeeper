@@ -78,9 +78,12 @@ namespace Beastkeeper
             if (!Plugin.Enabled.Value || fromInventoryGui || !IsHalter(item)) return true;
             Player p = __instance as Player;
             if (p == null || p != Player.m_localPlayer) return true;
+            if (_putting != null) { Say(p, "You're already putting a halter on " + _putting.GetHoverName() + "."); return false; }
             GameObject hover = p.GetHoverObject();
             Character c = hover != null ? hover.GetComponentInParent<Character>() : null;
-            if (c == null || c.IsPlayer()) return true;
+            if (c != null && c.IsPlayer()) c = null;
+            if (c == null) c = OnMyRope(p);   // not looking at a beast: the one on your rope (a serpent under the water...)
+            if (c == null) return true;
 
             string name = c.GetHoverName();
             if (c.IsTamed()) { Say(p, name + " is already tamed."); return false; }
@@ -88,6 +91,55 @@ namespace Beastkeeper
             int need = Tiers.Animal(c), have = Set.TierOf(item);
             if (have < need) { Say(p, "The " + item.m_shared.m_name + " won't fit " + name + ": you need " + Tiers.Need("Halter", need) + "."); return false; }
 
+            // putting it on takes a moment, like equipping an item
+            _putting = c; _puttingItem = item; _puttingInv = inventory ?? p.GetInventory(); _puttingDone = Time.time + PutOnTime;
+            if (InteractAnim != null) InteractAnim.Invoke(p, new object[] { c.gameObject });
+            Say(p, "Putting the halter on " + name + "...");
+            return false;
+        }
+
+        private const float PutOnTime = 1.2f;
+        private static Character _putting;
+        private static ItemDrop.ItemData _puttingItem;
+        private static Inventory _puttingInv;
+        private static float _puttingDone;
+
+        // the nearest wild beast on your rope that has finished its tug of war
+        private static Character OnMyRope(Player p)
+        {
+            Character best = null;
+            float bestD = float.MaxValue;
+            foreach (Character c in Leash.Mine())
+            {
+                if (c == null || c.IsDead() || c.IsTamed() || Tug.Is(c)) continue;
+                float d = Vector3.Distance(c.transform.position, p.transform.position);
+                if (d < bestD) { bestD = d; best = c; }
+            }
+            return best;
+        }
+
+        internal static void Update()
+        {
+            if (_putting == null && _puttingItem == null) return;
+            Player p = Player.m_localPlayer;
+            Character c = _putting;
+            if (p == null || c == null || c.IsDead() || !Leash.IsMine(c) || Tug.Is(c) || c.IsTamed()
+                || _puttingInv == null || !_puttingInv.ContainsItem(_puttingItem))
+            {
+                if (p != null && c != null && !c.IsTamed()) Say(p, "The halter didn't go on.");
+                _putting = null; _puttingItem = null; _puttingInv = null;
+                return;
+            }
+            if (Time.time < _puttingDone) return;
+            ItemDrop.ItemData item = _puttingItem;
+            Inventory inventory = _puttingInv;
+            _putting = null; _puttingItem = null; _puttingInv = null;
+            PutOn(p, c, item, inventory);
+        }
+
+        private static void PutOn(Player p, Character c, ItemDrop.ItemData item, Inventory inventory)
+        {
+            string name = c.GetHoverName();
             ZNetView nv = Leash.View(c);
             if (!nv.IsOwner()) nv.ClaimOwnership();
             nv.GetZDO().Set(Key, 1);
@@ -102,12 +154,10 @@ namespace Beastkeeper
             if (!c.IsTamed()) c.SetTamed(true);
             Home.Set(c, c.transform.position);
             Leash.Follow(c, p);   // it stays on your rope and walks with you
-            (inventory ?? p.GetInventory()).RemoveOneItem(item);
-            if (InteractAnim != null) InteractAnim.Invoke(p, new object[] { hover });
+            inventory.RemoveOneItem(item);
             Effects.Shake(1f);
             Say(p, name + " wears the halter: tamed!");
             Plugin.Debug("[halter] tamed " + name + " (" + c.name + ")");
-            return false;
         }
 
         private static void Say(Player p, string msg) { p.Message(MessageHud.MessageType.Center, msg); }

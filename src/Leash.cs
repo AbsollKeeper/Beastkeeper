@@ -195,6 +195,7 @@ namespace Beastkeeper
                 Plugin.Debug("[leash] " + name + " had noticed the player, no catch");
                 return;
             }
+            Sea.Unharpoon(c);
             Tug.Start(c, p);
         }
 

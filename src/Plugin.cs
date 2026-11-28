@@ -11,7 +11,7 @@ namespace Beastkeeper
     {
         public const string GUID = "felih.Beastkeeper";
         public const string NAME = "Beastkeeper";
-        public const string VERSION = "0.8.6";
+        public const string VERSION = "0.8.7";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -327,6 +327,7 @@ namespace Beastkeeper
         {
             if (!Enabled.Value) return;
             Leash.Update();
+            Halter.Update();
             Portal.Update();
             Tug.Update();
             Mount.UpdatePress();
