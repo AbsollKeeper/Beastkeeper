@@ -28,5 +28,6 @@ mkdir -p bin
 if [ "$1" != "nocopy" ]; then
   mkdir -p "$GAME/BepInEx/plugins/Beastkeeper"
   cp bin/Beastkeeper.dll "$GAME/BepInEx/plugins/Beastkeeper/"
+  cp -r package/plugins/Beastkeeper/translations "$GAME/BepInEx/plugins/Beastkeeper/"
   echo "Instalado em $GAME/BepInEx/plugins/Beastkeeper/"
 fi
