@@ -39,7 +39,7 @@ namespace Beastkeeper
             g.SetActive(false);
             g.transform.SetParent(c.transform, false);
             Container ct = g.AddComponent<Container>();
-            ct.m_name = "Saddle bags";
+            ct.m_name = Loc.Key("bags", "Saddle bags");
             ct.m_width = size.x;
             ct.m_height = size.y;
             ct.m_rootObjectOverride = nv;

@@ -30,11 +30,11 @@ namespace Beastkeeper
         private static void Setup(GameObject p, GameObject src, int tier)
         {
             ItemDrop.ItemData.SharedData sh = p.GetComponent<ItemDrop>().m_itemData.m_shared;
-            sh.m_name = Tiers.Line[tier] + " Lasso";
-            sh.m_description = "A coil of " + RopeOf[tier] + " rope, held in both hands. Hold the right mouse button to swing it, left to throw: "
+            sh.m_name = Loc.Key("lasso" + tier, Tiers.Line[tier] + " Lasso");
+            sh.m_description = Loc.Key("lasso" + tier + "_desc", "A coil of " + RopeOf[tier] + " rope, held in both hands. Hold the right mouse button to swing it, left to throw: "
                 + "the loop flies in an arc and catches the animal it touches.\n"
                 + "Catches wild " + Catches(tier) + " that haven't noticed you, after a tug of war. Holds any tamed animal.\n"
-                + "A quick right-click lets go. With animals on the rope, E on something you built ties them to it.";
+                + "A quick right-click lets go. With animals on the rope, E on something you built ties them to it.");
             sh.m_icons = new[] { Items.Tinted(Icon(), Recipes.Tint[tier], "Beastkeeper_LassoIcon" + tier) };
             sh.m_maxStackSize = 1;
             sh.m_weight = 1f;

@@ -365,8 +365,8 @@ namespace Beastkeeper
             top.transform.SetParent(root.transform, false);
             top.transform.localPosition = new Vector3(0f, PoleTop, 0f);
             Piece piece = root.AddComponent<Piece>();
-            piece.m_name = "Beast Totem";
-            piece.m_description = "A pole crowned with a wreath of flowers. Tamed animals around it that stray too far walk back to it, unless they follow someone or are tied up.";
+            piece.m_name = Loc.Key("totem", "Beast Totem");
+            piece.m_description = Loc.Key("totem_desc", "A pole crowned with a wreath of flowers. Tamed animals around it that stray too far walk back to it, unless they follow someone or are tied up.");
             piece.m_category = Piece.PieceCategory.Misc;
             piece.m_groundOnly = false;
             root.AddComponent<Totem>();
@@ -462,7 +462,7 @@ namespace Beastkeeper
 
         private void OnDestroy() { All.Remove(this); }
 
-        public string GetHoverName() { return "Beast Totem"; }
+        public string GetHoverName() { return Loc.Text("$beastkeeper_totem"); }
         public float GetHoverOffset() { return 2f; }
 
         public string GetHoverText()

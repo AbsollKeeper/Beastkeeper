@@ -43,9 +43,9 @@ namespace Beastkeeper
                     Setup = (p, src) =>
                     {
                         ItemDrop.ItemData.SharedData sh = p.GetComponent<ItemDrop>().m_itemData.m_shared;
-                        sh.m_name = Tiers.Line[tier] + " Halter";
-                        sh.m_description = Stuff[tier] + " for an animal's head. Tames wild " + Lasso.Catches(tier) + ": catch one with the lasso, "
-                            + "hover it and press the halter's hotbar key. It is tamed at once.";
+                        sh.m_name = Loc.Key("halter" + tier, Tiers.Line[tier] + " Halter");
+                        sh.m_description = Loc.Key("halter" + tier + "_desc", Stuff[tier] + " for an animal's head. Tames wild " + Lasso.Catches(tier) + ": catch one with the lasso, "
+                            + "hover it and press the halter's hotbar key. It is tamed at once.");
                         sh.m_icons = new[] { Items.Tinted(Icon(), Recipes.Tint[tier], "Beastkeeper_HalterIcon" + tier) };
                         sh.m_itemType = ItemDrop.ItemData.ItemType.Material;
                         sh.m_maxStackSize = 10;
@@ -89,7 +89,7 @@ namespace Beastkeeper
             if (c.IsTamed()) { Say(p, name + " is already tamed."); return false; }
             if (!Leash.IsMine(c) || Tug.Is(c)) { Say(p, "Catch " + name + " with your lasso first."); return false; }
             int need = Tiers.Animal(c), have = Set.TierOf(item);
-            if (have < need) { Say(p, "The " + item.m_shared.m_name + " won't fit " + name + ": you need " + Tiers.Need("Halter", need) + "."); return false; }
+            if (have < need) { Say(p, "The " + Loc.Text(item.m_shared.m_name) + " won't fit " + name + ": you need " + Tiers.Need("Halter", need) + "."); return false; }
 
             // putting it on takes a moment, like equipping an item
             _putting = c; _puttingItem = item; _puttingInv = inventory ?? p.GetInventory(); _puttingDone = Time.time + PutOnTime;

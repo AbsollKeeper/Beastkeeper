@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.8
+- Translations: item, totem and status names and descriptions now have fixed keys (`$beastkeeper_...`, English by default), so localization mods can translate them and they no longer break when the English text changes. Or put `<Language>.json` in `BepInEx/config/Beastkeeper_translations/`; `English.json` there lists every key. / Traduções: nomes e descrições de itens, totem e status agora têm chaves fixas (`$beastkeeper_...`, inglês por padrão), então mods de tradução conseguem traduzir e não quebram quando o texto em inglês muda. Ou coloque `<Idioma>.json` em `BepInEx/config/Beastkeeper_translations/`; o `English.json` ali lista todas as chaves.
+- A tamed drake following you over the sea no longer lands on the sea floor when it stops: it keeps flying, and one already down there takes off. / Um drake domado te seguindo sobre o mar não pousa mais no fundo do mar quando para: continua voando, e um que já esteja lá embaixo levanta voo.
+
 ## 0.8.7
 - Serpent: the harpoon line no longer lets go while you hold the lasso, so you can swing and throw it at a harpooned serpent; once the loop catches it, the harpoon line goes. / Serpente: a corda do arpão não solta mais enquanto você segura o laço, então dá para girar e jogar o laço numa serpente arpoada; quando o laço pega, a corda do arpão solta.
 - The thrown loop flies through a ship's ropes, plants and twigs; only solid things stop it (ground, rock, trunks, walls). It also catches a creature swimming up to 3 m under the water, and passes closer animals more easily. / O laço jogado passa pelas cordas do barco, plantas e galhos; só coisas sólidas param ele (chão, pedra, troncos, paredes). Ele também pega um bicho nadando até 3 m embaixo da água, e acerta animais com mais facilidade.

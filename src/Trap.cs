@@ -56,9 +56,9 @@ namespace Beastkeeper
                     Setup = (p, src) =>
                     {
                         ItemDrop.ItemData.SharedData sh = p.GetComponent<ItemDrop>().m_itemData.m_shared;
-                        sh.m_name = Names[tier];
-                        sh.m_description = Jaws[tier] + " on a wooden spring. Use it from the hotbar to set it on the ground in front of you: "
-                            + "it holds wild " + Lasso.Catches(tier) + " by the leg for a while. E picks it up, Shift+E sets it again.";
+                        sh.m_name = Loc.Key("trap" + tier, Names[tier]);
+                        sh.m_description = Loc.Key("trap" + tier + "_desc", Jaws[tier] + " on a wooden spring. Use it from the hotbar to set it on the ground in front of you: "
+                            + "it holds wild " + Lasso.Catches(tier) + " by the leg for a while. E picks it up, Shift+E sets it again.");
                         sh.m_icons = new[] { Items.Tinted(Icon(), Recipes.Tint[tier], "Beastkeeper_TrapIcon" + tier) };
                         sh.m_itemType = ItemDrop.ItemData.ItemType.Material;
                         sh.m_maxStackSize = 10;

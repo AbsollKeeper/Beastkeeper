@@ -189,7 +189,7 @@ namespace Beastkeeper
 
             GUILayout.BeginArea(new Rect(win.x + 20, win.y + 14, W - 40, H - 28));
             GUILayout.BeginHorizontal();
-            GUILayout.Label("Beast Totem", _title);
+            GUILayout.Label(Loc.Text("$beastkeeper_totem"), _title);
             GUILayout.FlexibleSpace();
             // a page of short tips instead of the list (user, 2026-11-17); "?" again or Back returns
             if (GUILayout.Button("?", _help ? _tabOn : _close, GUILayout.Width(32))) { _help = !_help; _scroll = Vector2.zero; }

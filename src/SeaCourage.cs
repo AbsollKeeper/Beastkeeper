@@ -163,8 +163,8 @@ namespace Beastkeeper
             {
                 _se = ScriptableObject.CreateInstance<StatusEffect>();
                 _se.name = "Beastkeeper_SeaCourage";
-                _se.m_name = "Sea courage";
-                _se.m_tooltip = "Your drake dares to fly over the sea. The time runs only over deep water.";
+                _se.m_name = Loc.Key("seacourage", "Sea courage");
+                _se.m_tooltip = Loc.Key("seacourage_desc", "Your drake dares to fly over the sea. The time runs only over deep water.");
                 _se.m_ttl = 1f;
             }
             GameObject meat = db != null ? db.GetItemPrefab("SerpentMeatCooked") : null;

@@ -58,9 +58,9 @@ namespace Beastkeeper
                     Setup = (p, src) =>
                     {
                         ItemDrop.ItemData.SharedData sh = p.GetComponent<ItemDrop>().m_itemData.m_shared;
-                        sh.m_name = Tiers.Line[tier] + " Saddle";
-                        sh.m_description = "A saddle of " + Leather[tier] + ". Fits tamed " + (tier == Tiers.Saddles ? "drakes, the only saddle they take, and any other animal" : Lasso.Catches(tier)) + " big enough to carry you: "
-                            + "look at the animal and press the saddle's hotbar key. Then E rides it. Alt + E takes the saddle off (on a controller: Shift + hold E).";
+                        sh.m_name = Loc.Key("saddle" + tier, Tiers.Line[tier] + " Saddle");
+                        sh.m_description = Loc.Key("saddle" + tier + "_desc", "A saddle of " + Leather[tier] + ". Fits tamed " + (tier == Tiers.Saddles ? "drakes, the only saddle they take, and any other animal" : Lasso.Catches(tier)) + " big enough to carry you: "
+                            + "look at the animal and press the saddle's hotbar key. Then E rides it. Alt + E takes the saddle off (on a controller: Shift + hold E).");
                         sh.m_icons = new[] { Items.Tinted(Icon(), Recipes.Tint[tier], "Beastkeeper_SaddleIcon" + tier) };
                         sh.m_itemType = ItemDrop.ItemData.ItemType.TwoHandedWeapon;   // both hand slots, one-handed pose
                         sh.m_animationState = ItemDrop.ItemData.AnimationState.OneHanded;
@@ -1755,14 +1755,14 @@ namespace Beastkeeper
             int tier = Set.TierOf(saddle), need = Tiers.Animal(c);
             if (Drake.Is(c) && Drake.Grown(c) < 1f) { p.Message(MessageHud.MessageType.Center, name + " is still a baby: grown in about " + Drake.MinutesToGrow(c) + " min."); return; }
             if (Drake.Is(c) && tier != Tiers.Saddles) { p.Message(MessageHud.MessageType.Center, name + " only takes a Drake Saddle."); return; }
-            if (tier < need) { p.Message(MessageHud.MessageType.Center, "The " + saddle.m_shared.m_name + " doesn't fit " + name + ": you need " + Tiers.Need("Saddle", need) + "."); return; }
+            if (tier < need) { p.Message(MessageHud.MessageType.Center, "The " + Loc.Text(saddle.m_shared.m_name) + " doesn't fit " + name + ": you need " + Tiers.Need("Saddle", need) + "."); return; }
             if (!nv.IsOwner()) nv.ClaimOwnership();
             nv.GetZDO().Set(SaddleKey, tier);
             Favorite.MarkSaddled(nv, tier);
             if (p.IsItemEquiped(saddle)) p.UnequipItem(saddle, false);
             p.GetInventory().RemoveItem(saddle, 1);
             Effects.Shake(0.8f);
-            p.Message(MessageHud.MessageType.Center, name + " wears the " + saddle.m_shared.m_name + ". Press E to ride.");
+            p.Message(MessageHud.MessageType.Center, name + " wears the " + Loc.Text(saddle.m_shared.m_name) + ". Press E to ride.");
             Plugin.Debug("[ride] saddled " + c.name + " with tier " + tier + " (height " + Height(c).ToString("0.00") + " m)");
             Mount m = c.GetComponent<Mount>();
             if (m != null) m.KeepSaddle(tier);
