@@ -82,7 +82,7 @@ namespace Beastkeeper
         }
 
         // a tamed baby hare in a colour of its own
-        internal static void SpawnBaby(Vector3 at, Vector3 home, bool forceGlow = false)
+        internal static void SpawnBaby(Vector3 at, Vector3 home, bool forceGlow = false, bool grown = false)
         {
             GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab("Hare") : null;
             if (prefab == null) return;
@@ -96,7 +96,7 @@ namespace Beastkeeper
             z.Set(SatKey, Random.value < 0.3f ? Random.Range(0f, 0.12f) : Random.Range(0.25f, 1f));
             z.Set(ValKey, Random.Range(0.25f, 1.45f));
             if (forceGlow || Random.value < GlowChance) z.Set(GlowKey, 1);
-            z.Set(BornKey, Now());
+            z.Set(BornKey, grown ? Mathf.Max(1f, Now() - GrowMinutes * 60f - 1f) : Now());   // grown: bk_hare test command
             z.Set(Halter.Key, 1);
             baby.SetTamed(true);
             Home.Set(baby, home);
@@ -142,8 +142,8 @@ namespace Beastkeeper
                     if (!m.HasProperty("_EmissionColor")) { Plugin.Debug("[breed] hare shader " + m.shader.name + " has no glow: light only"); continue; }
                     Texture2D map = HareSkin.GlowFor(glow, m.mainTexture);
                     m.EnableKeyword("_EMISSION");
-                    if (map != null && m.HasProperty("_EmissionMap")) { m.SetTexture("_EmissionMap", map); m.SetColor("_EmissionColor", Color.white * 2f); }
-                    else m.SetColor("_EmissionColor", glow * 0.6f);
+                    if (map != null && m.HasProperty("_EmissionMap")) { m.SetTexture("_EmissionMap", map); m.SetColor("_EmissionColor", Color.white * 1.4f); }   // 30% softer (user, 2026-12-01)
+                    else m.SetColor("_EmissionColor", glow * 0.42f);
                     m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
                 }
                 r.materials = mats;
@@ -155,7 +155,7 @@ namespace Beastkeeper
             _light.type = LightType.Point;
             _light.color = glow;
             _light.range = 3f;
-            _light.intensity = 0.8f;
+            _light.intensity = 0.56f;
             _light.shadows = LightShadows.None;
             _pulse = Random.Range(0f, 10f);
         }
@@ -164,7 +164,7 @@ namespace Beastkeeper
         {
             if (_light == null) return;
             _pulse += Time.deltaTime;
-            _light.intensity = 0.55f + 0.35f * Mathf.Sin(_pulse * 1.6f);
+            _light.intensity = 0.385f + 0.245f * Mathf.Sin(_pulse * 1.6f);
         }
 
         private void OnDestroy()

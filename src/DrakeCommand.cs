@@ -13,7 +13,35 @@ namespace Beastkeeper
         {
             new Terminal.ConsoleCommand("bk_element", "[frost|fire|poison|earth|lightning] [glow|noglow] - changes the drake you are riding (Beastkeeper)", new Terminal.ConsoleEvent(Change), true);
             new Terminal.ConsoleCommand("bk_tame", "[range=15] - tames every creature near you, any kind (Beastkeeper, for testing)", new Terminal.ConsoleEvent(Tame), true);
+            new Terminal.ConsoleCommand("bk_hare", "[count=6] [glow] [grown] - tamed hares in random farm colours (Beastkeeper, for testing)", new Terminal.ConsoleEvent(Hares), true);
             new Terminal.ConsoleCommand("bk_drake", "[frost|fire|poison|earth|lightning] [glow] [stars 0-2] - a tamed grown drake (Beastkeeper)", new Terminal.ConsoleEvent(Run), true);
+        }
+
+        // bk_hare: farm-coloured hares around you, as if born on a farm (glow: all glowing; grown: full size)
+        private static void Hares(Terminal.ConsoleEventArgs args)
+        {
+            Player p = Player.m_localPlayer;
+            if (p == null) return;
+            int count = 6;
+            bool glow = false, grown = false;
+            for (int i = 1; i < args.Length; i++)
+            {
+                string w = args[i].ToLowerInvariant();
+                if (w == "glow") glow = true;
+                else if (w == "grown") grown = true;
+                else { int n; if (int.TryParse(w, out n)) count = Mathf.Clamp(n, 1, 20); }
+            }
+            Vector3 front = p.transform.position + p.transform.forward * 3f;
+            for (int i = 0; i < count; i++)
+            {
+                Vector2 r = Random.insideUnitCircle * 2f;
+                Vector3 at = front + new Vector3(r.x, 0f, r.y);
+                float h;
+                if (ZoneSystem.instance != null && ZoneSystem.instance.GetSolidHeight(at, out h)) at.y = h + 0.2f;
+                else at.y += 0.5f;
+                Breed.SpawnBaby(at, front, glow, grown);
+            }
+            args.Context.AddString(count + " hare(s)" + (glow ? ", all glowing" : "") + (grown ? ", grown" : "") + ".");
         }
 
         private static int Element(string want)

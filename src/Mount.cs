@@ -70,7 +70,7 @@ namespace Beastkeeper
                         sh.m_blockPower = 0f;
                         sh.m_useDurability = false;
                         sh.m_maxQuality = 1;
-                        sh.m_maxStackSize = 1;
+                        sh.m_maxStackSize = 10;   // saddles of the same tier share a slot (user, 2026-12-01)
                         sh.m_weight = 4f;
                         sh.m_teleportable = true;
                         foreach (Renderer r in p.GetComponentsInChildren<Renderer>(true)) r.enabled = false;

@@ -7,3 +7,5 @@ editor/*.html
 !editor/*.template.html
 editor/collision/
 backup_*.cs
+showcase/
+icon-antigo/

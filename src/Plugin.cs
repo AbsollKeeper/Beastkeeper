@@ -11,7 +11,7 @@ namespace Beastkeeper
     {
         public const string GUID = "felih.Beastkeeper";
         public const string NAME = "Beastkeeper";
-        public const string VERSION = "0.8.8";
+        public const string VERSION = "0.9.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -352,13 +352,22 @@ namespace Beastkeeper
         private void OnGUI()
         {
             if (!Enabled.Value) return;
-            Throw.OnGUI();
             TotemWindow.OnGUI();
+            if (HudHidden()) return;   // Ctrl+F3 hides our screen labels and bars too
+            Throw.OnGUI();
             Tug.OnGUI();
             Orders.OnGUI();
             Drake.DrawCharge();
             Drake.DrawBar();
             Drake.DrawCooldown();
+        }
+
+        private static readonly System.Reflection.FieldInfo HudUserHidden = HarmonyLib.AccessTools.Field(typeof(Hud), "m_userHidden");
+
+        private static bool HudHidden()
+        {
+            var hud = Hud.instance;
+            return hud != null && HudUserHidden != null && (bool)HudUserHidden.GetValue(hud);
         }
 
         internal static void Debug(string msg)

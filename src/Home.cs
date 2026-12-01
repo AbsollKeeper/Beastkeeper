@@ -199,8 +199,9 @@ namespace Beastkeeper
             Totem totem = tied ? null : Totem.Nearest(c.transform.position, Plugin.TotemRange.Value);
             Vector3 home;
             float radius;
+            Totem area = null;   // a totem's pen: its own size and shape
             if (tied) { home = Tie.Anchor(c); radius = Tie.Length - 1.5f; }   // the rope is Length: graze inside it
-            else if (totem != null) { home = totem.transform.position; radius = Plugin.TotemRadius.Value; }
+            else if (totem != null) { home = totem.transform.position; radius = totem.Radius; area = totem; }
             else
             {
                 if (gameTame) return true;   // the game's own tamed animals: the game's own behaviour
@@ -221,9 +222,10 @@ namespace Beastkeeper
             Wander w;
             if (!States.TryGetValue(c, out w)) { w = new Wander { Until = Time.time + Random.Range(1f, 4f) }; States[c] = w; }
             if (States.Count > 200) States.Clear();
-            if (dist > radius + 1.5f) w.Homing = true;
-            else if (dist < radius * 0.7f) w.Homing = false;
-            if (gameTame && !w.Homing && dist <= radius) return true;   // inside: back to the game's behaviour
+            float edge = area != null ? area.EdgeAt(c.transform.position) : radius;   // the pen's edge in its direction
+            if (dist > edge + 1.5f) w.Homing = true;
+            else if (dist < edge * 0.7f) w.Homing = false;
+            if (gameTame && !w.Homing && dist <= edge) return true;   // inside: back to the game's behaviour
 
             Leash.Calm(ai);
             result = true;
@@ -231,7 +233,7 @@ namespace Beastkeeper
             {
                 // strayed: walk back well inside the circle (run when far), to a spot on its own side, not to the pole
                 // itself, so a farm's animals spread around the totem instead of crowding it
-                Vector3 to = dist > 0.1f ? home + d / dist * radius * 0.45f : home;
+                Vector3 to = dist > 0.1f ? home + d / dist * edge * 0.45f : home;
                 Leash.MoveTo(ai, dt, to, dist > 25f);
                 w.Moving = false;
                 return false;
@@ -249,8 +251,9 @@ namespace Beastkeeper
                 ai.StopMoving();
                 if (Time.time > w.Until)
                 {
-                    Vector2 r = Random.insideUnitCircle * radius * 0.8f;
-                    w.Target = home + new Vector3(r.x, 0f, r.y);
+                    float ang = Random.value * Mathf.PI * 2f;
+                    float far = Mathf.Sqrt(Random.value) * 0.8f * (area != null ? area.EdgeDir(ang) : radius);
+                    w.Target = home + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * far;
                     w.Moving = true;
                     w.Until = Time.time + 8f;
                 }
@@ -462,6 +465,56 @@ namespace Beastkeeper
 
         private void OnDestroy() { All.Remove(this); }
 
+        // ------------------------------------------------------------ its area (user, 2026-12-01)
+        // Each totem keeps its own area size and shape, chosen in its window: a circle, a square, a pentagon or a
+        // hexagon. The size is the distance from the pole to the middle of a side (a circle's radius), and the shape
+        // turns with the totem, so rotating the totem while placing it turns the pen. 0 = the config's Radius.
+        internal static readonly int AreaKey = "Beastkeeper_totemArea".GetStableHashCode();
+        internal static readonly int ShapeKey = "Beastkeeper_totemShape".GetStableHashCode();
+        internal static readonly string[] ShapeNames = { "Circle", "Square", "Pentagon", "Hexagon" };
+        private static readonly int[] Sides = { 0, 4, 5, 6 };
+        internal const float AreaMin = 3f;
+        internal static float AreaMax { get { return Mathf.Max(AreaMin + 1f, Mathf.Floor(Plugin.TotemRange.Value * 0.8f)); } }
+
+        internal float Radius
+        {
+            get
+            {
+                float r = _nv != null && _nv.IsValid() ? _nv.GetZDO().GetFloat(AreaKey, 0f) : 0f;
+                return r > 0f ? Mathf.Clamp(r, AreaMin, AreaMax) : Plugin.TotemRadius.Value;
+            }
+        }
+
+        internal int Shape { get { return _nv != null && _nv.IsValid() ? Mathf.Clamp(_nv.GetZDO().GetInt(ShapeKey, 0), 0, ShapeNames.Length - 1) : 0; } }
+
+        internal static float YawOf(Transform t) { return -t.eulerAngles.y * Mathf.Deg2Rad; }
+
+        // how far the edge is from the centre in this direction (angle on the ground, from +x towards +z)
+        internal static float Edge(int shape, float radius, float yaw, float angle)
+        {
+            int n = Sides[Mathf.Clamp(shape, 0, Sides.Length - 1)];
+            if (n == 0) return radius;
+            float seg = Mathf.PI * 2f / n;
+            float a = Mathf.Repeat(angle - yaw, seg) - seg * 0.5f;
+            return radius / Mathf.Cos(a);
+        }
+
+        internal float EdgeDir(float angle) { return Edge(Shape, Radius, YawOf(transform), angle); }
+
+        internal float EdgeAt(Vector3 at)
+        {
+            Vector3 d = at - transform.position;
+            return EdgeDir(Mathf.Atan2(d.z, d.x));
+        }
+
+        internal void SetArea(float radius, int shape)
+        {
+            if (_nv == null || !_nv.IsValid()) return;
+            if (!_nv.IsOwner()) _nv.ClaimOwnership();
+            _nv.GetZDO().Set(AreaKey, Mathf.Clamp(Mathf.Round(radius), AreaMin, AreaMax));
+            _nv.GetZDO().Set(ShapeKey, Mathf.Clamp(shape, 0, ShapeNames.Length - 1));
+        }
+
         public string GetHoverName() { return Loc.Text("$beastkeeper_totem"); }
         public float GetHoverOffset() { return 2f; }
 
@@ -471,7 +524,7 @@ namespace Beastkeeper
             int n = 0;
             foreach (Character c in Character.GetAllCharacters())
                 if (c != null && !c.IsPlayer() && c.IsTamed() && Vector3.Distance(c.transform.position, transform.position) <= Plugin.TotemRange.Value) n++;
-            return "Beast Totem\n<color=#d8b080>" + n + " tamed animal" + (n == 1 ? "" : "s") + " around</color>\n[<color=yellow><b>E</b></color>] Open" + Favorite.TotemLine();
+            return "Beast Totem\n<color=#d8b080>" + n + " tamed animal" + (n == 1 ? "" : "s") + " around</color>\n<color=#b8b0a0>" + ShapeNames[Shape] + ", " + Mathf.RoundToInt(Radius) + " m</color>\n[<color=yellow><b>E</b></color>] Open" + Favorite.TotemLine();
         }
 
         // E opens the totem window (store your favorite, take it out)

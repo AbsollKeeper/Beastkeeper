@@ -17,9 +17,11 @@ namespace Beastkeeper
         private static float[] _armor;
         private static string _seen;
 
-        internal static float Armor(Character c)
+        internal static float Armor(Character c) { return ArmorOf(Mount.SaddleTier(c)); }
+
+        // a saddle tier's armor (the totem window shows it too)
+        internal static float ArmorOf(int t)
         {
-            int t = Mount.SaddleTier(c);
             if (t <= 0) return 0f;
             string s = Plugin.SaddleArmor.Value;
             if (_armor == null || s != _seen)

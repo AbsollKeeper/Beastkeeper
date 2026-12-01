@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Beastkeeper
 {
     // Hugin teaches the mod (user, 2026-11-17): the game's own raven comes with a short tip the first time you meet
-    // a few things (a lasso or serpent meat in your bag, a totem nearby, a grown drake). Each tip comes
+    // a few things (a lasso or serpent meat in your bag, a totem nearby, a tamed animal that breeds, a grown drake). Each tip comes
     // once per character, is kept in the game's compendium (the raven's tab), and stays away when the player turned
     // the raven's tips off in the game's settings. The totem window's "?" and the console command bk_raven <tip>
     // bring one back on purpose.
@@ -32,6 +32,17 @@ namespace Beastkeeper
                     new Tip("totem", "The Beast Totem", "Tamed beasts graze in the totem's circle and come back when they stray. Press E on it to rest your animals inside and take them out at any totem."),
                     new Tip("egg", "A sleeping egg", "This egg sleeps, but it can wake. Offer it something that carries an element: the cold of frost, the heat of fire, the foulness of a swamp, the weight of stone or the roar of a storm. What you offer, it becomes. Then keep it warm by a fire."),
                     new Tip("sea", "A drake over the sea", "Drakes fear the sea, wanderer: the serpents rule the deep water. But feed your drake the serpent's own flesh, cooked or in a stew, from your hand at a Beast Totem, and it will dare to fly over the waves for a while. Mind the time: when its courage fails, it throws you into the sea."),
+                    // breeding: one tip per kind, each told on its own, the first time a tamed one of that kind is near you
+                    // (user, 2026-12-01: learn it on the first boar, naming no other kinds; a new tip for each kind)
+                    new Tip("breed_boar", "Piglets", "A tamed boar, wanderer! Not every beast can have little ones, but this one can. Two grown boars, fed from your hand near a Beast Totem, will soon have piglets. Keep them fed and close together."),
+                    new Tip("breed_wolf", "Pups", "Wolves keep their pack together. Two grown tamed wolves, fed from your hand near a Beast Totem, will soon give you pups. A wolf born at your side knows no other master."),
+                    new Tip("breed_lox", "A lox calf", "Even the great lox raise their young. Feed two grown tamed lox from your hand near a Beast Totem and a calf will follow. Give them room: a herd of lox needs space."),
+                    new Tip("breed_asksvin", "Asksvin young", "The asksvin of the burning lands can grow in number too. Keep two grown tamed ones fed from your hand near a Beast Totem, and their brood will grow."),
+                    new Tip("breed_moose", "A moose calf", "The moose of the cold north raise their calves too. Two grown tamed moose, fed from your hand near a Beast Totem, will soon have one. Mind the antlers when it comes."),
+                    new Tip("breed_seal", "A seal pup", "Seals have pups, wanderer. Keep two grown tamed seals fed from your hand near a Beast Totem, and a pup will join them."),
+                    new Tip("breed_hen", "Eggs", "A tamed hen, fed from your hand near a Beast Totem, lays eggs. Keep an egg warm and it may hatch into a chick."),
+                    new Tip("breed_hare", "Leverets", "Hares breed fast, wanderer, and no two are alike. Feed two grown tamed hares from your hand near a Beast Totem and see what colours their little ones bring. Some say a rare one shines in the dark."),
+                    new Tip("breed", "Little ones", "This beast can have little ones. Two grown ones of its kind, tamed and fed from your hand near a Beast Totem, will soon have a baby. Keep them fed and close to each other, wanderer, and your herd will grow."),
                     new Tip("nest", "A drake nest", "Two grown drakes want a nest. Build a straw rug near them and every few days they lay an egg on it."),
                 };
                 return _all;
@@ -87,6 +98,12 @@ namespace Beastkeeper
             return true;
         }
 
+        private static bool HasTip(string name)
+        {
+            foreach (Tip t in All) if (t.Key == "bk_" + name) return true;
+            return false;
+        }
+
         internal static string Names()
         {
             List<string> n = new List<string>();
@@ -119,6 +136,15 @@ namespace Beastkeeper
                 Piece.GetAllPiecesInRadius(p.transform.position, 12f, _pieces);
                 foreach (Piece pc in _pieces)
                     if (pc != null && Utils.GetPrefabName(pc.gameObject) == Totem.PrefabName) { Show(p, "totem"); break; }
+                // a tamed animal that can breed near you: the tip for its kind (any other kind that breeds: the general one)
+                foreach (Character c in Character.GetAllCharacters())
+                {
+                    if (c == null || !c.IsTamed() || Vector3.Distance(c.transform.position, p.transform.position) >= 20f) continue;
+                    bool hare = Breed.IsHare(c);
+                    if (!hare && c.GetComponent<Procreation>() == null) continue;
+                    string kind = hare ? "hare" : Mount.Kind(c.gameObject).ToLowerInvariant();
+                    Show(p, HasTip("breed_" + kind) ? "breed_" + kind : "breed");
+                }
                 foreach (Character c in Character.GetAllCharacters())
                     if (c != null && c.IsTamed() && Drake.Is(c) && Drake.Grown(c) >= 1f && Vector3.Distance(c.transform.position, p.transform.position) < 20f) { Show(p, "nest"); break; }
             }

@@ -552,7 +552,7 @@ namespace Beastkeeper
             if (c == null || nv == null || !nv.IsValid()) { p.Message(MessageHud.MessageType.Center, "Your favorite mount couldn't come."); return null; }
 
             ZDO z = nv.GetZDO();
-            if (t.Level > 1) c.SetLevel(t.Level);
+            if (t.Level > 1) c.SetLevel(StarCap.Cap(t.Level));
             z.Set(IdKey, t.Id);
             z.Set(CopyOfKey, t.Id);
             z.Set(CopyGenKey, gen);
@@ -582,12 +582,13 @@ namespace Beastkeeper
             {
                 Id = id,
                 Prefab = Utils.GetPrefabName(c.gameObject),
-                Level = c.GetLevel(),
+                Level = StarCap.Cap(c.GetLevel()),
                 Saddle = SaddleFor(c),
                 Halter = Halter.Wears(c),
                 TamedName = z != null ? z.GetString(ZDOVars.s_tamedName, "") : "",
                 OurName = z != null ? z.GetString(OurNameKey, "") : "",
                 Look = LookOf(z) + ",hp=" + Mathf.Clamp(c.GetHealth() / Mathf.Max(1f, c.GetMaxHealth()), 0.01f, 1f).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)
+                    + ",hm=" + Mathf.RoundToInt(c.GetMaxHealth())   // its full health, for the totem window
                     + ",sd=" + Mount.SaddleTier(c),   // the saddle it wears right now (Saddle may be one it wore before)
             };
         }
@@ -677,8 +678,8 @@ namespace Beastkeeper
             name = t.Name();
             System.Collections.Generic.List<string> d = new System.Collections.Generic.List<string>();
             LookTags(t.Look, d);
-            if (t.Level > 1) d.Add((t.Level - 1) + (t.Level == 2 ? " star" : " stars"));
-            if (t.Saddle > 0) d.Add("saddled");
+            int sd = SaddleOn(t) > 0 ? SaddleOn(t) : t.Saddle;
+            if (sd > 0) d.Add(SaddleLine(sd));
             if (t.Halter) d.Add("wears a halter");
             detail = string.Join(", ", d.ToArray());
             if (Stored(p)) return 1;
@@ -817,6 +818,68 @@ namespace Beastkeeper
             public int Stars, Index = -1;
             public bool Glows;
             public Character Animal;
+            public bool Saddled;          // for the window's filters (user, 2026-12-01)
+            public float Health = 1f;     // share of its full health
+            public float MaxHealth;       // its full health, 0 when not known (stored before 2026-12-01)
+            public int Element;           // a drake's element, else 0
+            public bool HasColor;         // a farm hare: its name in its fur colour (user, 2026-12-01)
+            public Color NameColor;
+        }
+
+        // a farm hare's fur colour, made light enough to read on the dark window; false for other animals
+        private static bool HareColor(string look, out Color col)
+        {
+            col = Color.white;
+            float h = -1f, sat = 0.55f, v = 1f;
+            System.Globalization.CultureInfo inv = System.Globalization.CultureInfo.InvariantCulture;
+            foreach (string part in (look ?? "").Split(','))
+            {
+                if (part.StartsWith("h=")) float.TryParse(part.Substring(2), System.Globalization.NumberStyles.Float, inv, out h);
+                else if (part.StartsWith("s=")) float.TryParse(part.Substring(2), System.Globalization.NumberStyles.Float, inv, out sat);
+                else if (part.StartsWith("v=")) float.TryParse(part.Substring(2), System.Globalization.NumberStyles.Float, inv, out v);
+            }
+            if (h < 0f) return false;
+            if (sat < 0.15f) { float g = Mathf.Lerp(0.55f, 1f, Mathf.InverseLerp(0.25f, 1.45f, v)); col = new Color(g, g, g); }   // white, grey or black fur
+            else col = Color.HSVToRGB(Mathf.Repeat(h, 1f), Mathf.Clamp(sat, 0.45f, 0.85f), 1f);
+            return true;
+        }
+
+        // "Wolf Saddle (armor 16)", in the saddle's leather colour
+        private static string SaddleLine(int tier)
+        {
+            tier = Mathf.Clamp(tier, 1, Tiers.Saddles);
+            return "<color=#d8b080>" + Tiers.Line[tier] + " Saddle (armor " + Mathf.RoundToInt(SaddleArmor.ArmorOf(tier)) + ")</color>";
+        }
+
+        private static int ElementIn(string look)
+        {
+            int el = 0;
+            foreach (string part in (look ?? "").Split(',')) if (part.StartsWith("e=")) int.TryParse(part.Substring(2), out el);
+            return el;
+        }
+
+        // the health a stored animal comes back with (1 when not written down)
+        private static float HpIn(string look)
+        {
+            foreach (string part in (look ?? "").Split(','))
+            {
+                float v;
+                if (part.StartsWith("hp=") && float.TryParse(part.Substring(3), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v)) return Mathf.Clamp01(v);
+            }
+            return 1f;
+        }
+
+        private static float HpOf(Character c) { return c == null ? 1f : Mathf.Clamp01(c.GetHealth() / Mathf.Max(1f, c.GetMaxHealth())); }
+
+        // a stored animal's full health, 0 when not written down
+        private static float MaxHpIn(string look)
+        {
+            foreach (string part in (look ?? "").Split(','))
+            {
+                float v;
+                if (part.StartsWith("hm=") && float.TryParse(part.Substring(3), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v)) return Mathf.Max(0f, v);
+            }
+            return 0f;
         }
 
         internal static string KindOf(string prefab)
@@ -839,7 +902,9 @@ namespace Beastkeeper
             for (int i = 0; i < list.Count; i++)
             {
                 Template t = list[i];
-                r.Add(new Entry { Name = t.Name(), Detail = Detail(t), Prefab = t.Prefab, Kind = KindOf(t.Prefab), Stars = Mathf.Max(0, t.Level - 1), Glows = GlowsIn(t.Look), Index = i });
+                r.Add(new Entry { Name = t.Name(), Detail = Detail(t), Prefab = t.Prefab, Kind = KindOf(t.Prefab), Stars = Mathf.Max(0, StarCap.Cap(t.Level) - 1), Glows = GlowsIn(t.Look), Index = i, Saddled = SaddleOn(t) > 0, Health = HpIn(t.Look), Element = ElementIn(t.Look) });
+                r[r.Count - 1].HasColor = HareColor(t.Look, out r[r.Count - 1].NameColor);
+                r[r.Count - 1].MaxHealth = MaxHpIn(t.Look);
             }
             return r;
         }
@@ -850,7 +915,9 @@ namespace Beastkeeper
             foreach (Character c in StableCandidates(p, totem))
             {
                 string prefab = Utils.GetPrefabName(c.gameObject);
-                r.Add(new Entry { Name = c.GetHoverName(), Detail = AnimalDetail(c), Prefab = prefab, Kind = KindOf(prefab), Stars = Mathf.Max(0, c.GetLevel() - 1), Glows = GlowsIn(LookOf(Zdo(c))), Animal = c });
+                r.Add(new Entry { Name = c.GetHoverName(), Detail = AnimalDetail(c), Prefab = prefab, Kind = KindOf(prefab), Stars = Mathf.Max(0, c.GetLevel() - 1), Glows = GlowsIn(LookOf(Zdo(c))), Animal = c, Saddled = Mount.SaddleTier(c) > 0, Health = HpOf(c), Element = ElementIn(LookOf(Zdo(c))) });
+                r[r.Count - 1].HasColor = HareColor(LookOf(Zdo(c)), out r[r.Count - 1].NameColor);
+                r[r.Count - 1].MaxHealth = c.GetMaxHealth();
             }
             return r;
         }
@@ -862,7 +929,12 @@ namespace Beastkeeper
             state = WindowState(p, totem, out name, out detail);
             Template t = Get(p);
             if (state == 0 || t == null) return null;
-            return new Entry { Name = name, Detail = detail, Prefab = t.Prefab, Kind = KindOf(t.Prefab), Stars = Mathf.Max(0, t.Level - 1), Glows = GlowsIn(t.Look), Animal = FindLoaded(t.Id) };
+            Character a = FindLoaded(t.Id);
+            Entry fe = new Entry { Name = name, Detail = detail, Prefab = t.Prefab, Kind = KindOf(t.Prefab), Stars = Mathf.Max(0, StarCap.Cap(t.Level) - 1), Glows = GlowsIn(t.Look), Animal = a,
+                Saddled = SaddleOn(t) > 0, Health = a != null ? HpOf(a) : HpIn(t.Look), Element = ElementIn(t.Look) };
+            fe.HasColor = HareColor(t.Look, out fe.NameColor);
+            fe.MaxHealth = a != null ? a.GetMaxHealth() : MaxHpIn(t.Look);
+            return fe;
         }
 
         private static System.Collections.Generic.List<Template> StableList(Player p)
@@ -887,6 +959,19 @@ namespace Beastkeeper
         }
 
         // "Earth" for a drake of that element, "glows" for the rare glowing ones (user, 2026-11-17: easy to spot in the list)
+        // each element's colour in the window (user, 2026-12-01)
+        private static string ElementColor(int el)
+        {
+            switch (el)
+            {
+                case Drake.Fire: return "#FF7A3D";
+                case Drake.Poison: return "#8FE05A";
+                case Drake.Earth: return "#C9A26B";
+                case Drake.Lightning: return "#FFE45C";
+                default: return "#8FD8FF";
+            }
+        }
+
         private static void LookTags(string look, System.Collections.Generic.List<string> d)
         {
             int el = 0;
@@ -896,7 +981,7 @@ namespace Beastkeeper
                 if (part.StartsWith("e=")) int.TryParse(part.Substring(2), out el);
                 else if (part == "g=1" || part == "hg=1") glows = true;
             }
-            if (el >= Drake.Frost) d.Add(Drake.ElementName(el));
+            if (el >= Drake.Frost) d.Add("<color=" + ElementColor(el) + ">" + Drake.ElementName(el) + "</color>");
             if (glows) d.Add("<color=#FFD66B>glows</color>");
         }
 
@@ -918,8 +1003,7 @@ namespace Beastkeeper
             string kind = pc != null && Localization.instance != null ? Localization.instance.Localize(pc.m_name) : t.Prefab;
             if (kind != t.Name()) d.Add(kind);
             LookTags(t.Look, d);
-            if (t.Level > 1) d.Add((t.Level - 1) + (t.Level == 2 ? " star" : " stars"));
-            if (SaddleOn(t) > 0) d.Add("saddled");
+            if (SaddleOn(t) > 0) d.Add(SaddleLine(SaddleOn(t)));
             if (t.Halter) d.Add("wears a halter");
             return string.Join(", ", d.ToArray());
         }
@@ -957,8 +1041,7 @@ namespace Beastkeeper
             System.Collections.Generic.List<string> d = new System.Collections.Generic.List<string>();
             if (kind != c.GetHoverName()) d.Add(kind);
             LookTags(LookOf(Zdo(c)), d);
-            if (c.GetLevel() > 1) d.Add((c.GetLevel() - 1) + (c.GetLevel() == 2 ? " star" : " stars"));
-            if (Mount.SaddleTier(c) > 0) d.Add("saddled");
+            if (Mount.SaddleTier(c) > 0) d.Add(SaddleLine(Mount.SaddleTier(c)));
             if (Halter.Wears(c)) d.Add("wears a halter");
             return string.Join(", ", d.ToArray());
         }
@@ -1036,7 +1119,7 @@ namespace Beastkeeper
             list.RemoveAt(index);
             SaveStable(p, list);
             ZDO z = nv.GetZDO();
-            if (t.Level > 1) c.SetLevel(t.Level);
+            if (t.Level > 1) c.SetLevel(StarCap.Cap(t.Level));
             if (t.Saddle > 0) z.Set(LastSaddleKey, t.Saddle);
             int wears = SaddleOn(t);
             if (wears > 0) z.Set(Mount.SaddleKey, wears);

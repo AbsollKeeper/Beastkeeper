@@ -59,7 +59,7 @@ Any lasso holds an animal that is already tamed, whatever its tier. The **Beast 
 
 **Tie.** With the lasso, press E on a tree or a building piece to tie the animal on your rope there. It grazes within a few metres. If something hits it, it slips free, then comes back. E on a tied animal unties it.
 
-**Keep them home.** Build a Beast Totem. Its animals graze in an 8 m circle around it (shown while you place or look at the totem; nothing inside it stops you building) and those that wander off come back into it. Press **E** on a totem to **store** your favorite mount inside it (it must be close by) and **take it out** later at any totem, with its saddle, stars, name and health. Other tamed animals within 25 m of the totem can rest inside it too, up to **10 of each kind** (10 drakes, 10 wolves...; not another player's favorite, and your favorite doesn't count); they stay with you, so you take them out at any totem. Saddle bags are emptied on the ground first. The window is one list: your favorite first, marked in gold, then the animals in the totems and the ones by it. **Tabs** show all of them or one kind (with how many of that kind are stored), and filters show only 0, 1 or 2 stars or only the glowing ones. Every name has a Rename button, and a drake's element and "glows" are written on its line. Choosing another favorite while yours rests in a totem moves the old one to these other animals.
+**Keep them home.** Build a Beast Totem. Its animals graze in an area around it, 8 m wide by default (shown while you place or look at the totem, or while its window is open; nothing inside it stops you building) and those that wander off come back into it. Press **E** on a totem to **store** your favorite mount inside it (it must be close by) and **take it out** later at any totem, with its saddle, stars, name and health. Other tamed animals within 25 m of the totem can rest inside it too, up to **10 of each kind** (10 drakes, 10 wolves...; not another player's favorite, and your favorite doesn't count); they stay with you, so you take them out at any totem. Saddle bags are emptied on the ground first. The window is one list: your favorite first, marked in gold, then the animals in the totems and the ones by it. **Tabs** show all of them or one kind (with how many of that kind are stored). You can search by name, sort (Default, Name, Stars, Kind) and filter by stars, glowing, saddled, wounded or a drake's element. Each line shows the animal's stars, its health bar ("320/400"), its saddle tier and armor, and a drake's element in its colour; a hare's name shows in its fur colour. Every name has a Rename button. At the bottom, **Area** sets this totem's pen: its size (3 to 48 m) and shape (circle, square, pentagon or hexagon; the shape turns with the totem). Choosing another favorite while yours rests in a totem moves the old one to these other animals.
 
 **Into the light.** An animal going into a totem shines white, shrinks into a ball of light and rises in a pillar to the sky; one coming out comes down the same way. Everyone nearby with the mod sees and hears it.
 
@@ -68,6 +68,15 @@ Any lasso holds an animal that is already tamed, whatever its tier. The **Beast 
 **Defend.** Tamed animals that can fight (wolf, boar, bear, asksvin, lox) attack enemies that come within 15 m, even while tied, kept by a totem or on your lasso. Deer, hens and hares keep away.
 
 **Breed hares.** Tamed hares have babies. Each baby gets its own fur colour for life: any hue, pale or strong, or white, grey or black. Now and then one is born with glowing fur.
+
+> **Breed hares, step by step**
+> 1. Catch two hares with the lasso and tame them with halters.
+> 2. Keep them within 60 m of a Beast Totem, close to each other. Both must be grown.
+> 3. Feed each one by hand: put any food on your hotbar, look at the hare and press that key. A hare only eats from your hand near a totem, and a meal counts for 10 minutes.
+> 4. Wait. Hearts show when a baby is on the way, and it is born about 90 seconds later (about 2 minutes in all). Feed them again to keep going.
+> 5. The baby grows up in about 30 minutes. No more babies come once 12 hares live around there.
+
+**Other animals.** Boars, wolves, lox, asksvin, moose and seals breed the game's own way once tamed, and a meal from your hand near a totem counts as fed for them too.
 
 **The sea serpent.** Hit it with the Abyssal Harpoon, then switch to the lasso: the harpoon line holds while the lasso is in your hand, and the loop catches the serpent even under the water. Tame it with a halter, put a saddle on it (Leather is enough; it doesn't show) and ride it across the sea. It needs fish to keep its speed, and you can only get off near land or a ship.
 
@@ -102,7 +111,9 @@ The details:
 - **Over the sea.** A drake fears the sea (it's the serpent's) and stops at the shore. Feed it **cooked serpent meat** (5 minutes) or **serpent stew** (15 minutes) by hand at a Beast Totem and it dares to fly out over deep water: an icon shows the time left, which only runs over deep water, with warnings at 1 minute, 30 and 10 seconds. When its courage runs out over the sea it dives to the waves and throws you in, then flies low beside you while you swim; nobody can get back on it there until it is fed again. Reach land and it is an ordinary drake again. If you die at sea while it follows you, it goes into your totems (as your favorite, or with your other stored animals even past the limit). Config `11 - Drake / OverSea`: Offering (this), Off (never over the sea) or Free (no limit).
 - Eggs: 35% of the drakes hatch with 1 star and 10% with 2. Each star means more damage, speed and flight time.
 
-**Tougher tamed animals.** A tamed animal has more health and hits harder than a wild one of its kind (more for higher tiers, more with stars), so it holds its own against the enemies of its own biome.
+**Tougher tamed animals.** A tamed animal has more health and hits harder than a wild one of its kind (more for higher tiers, more with stars), so it holds its own against the enemies of its own biome. A tamed animal never goes past 2 stars, like in the vanilla game.
+
+**Saddles** of the same tier stack up to 10 in one slot. **Ctrl+F3** (the game's hide-HUD keys) also hides the mod's labels and bars on screen (lasso, tug of war, orders, drake); the totem window still opens.
 
 **Saddles protect.** A saddle gives armor to the animal wearing it, like a player's armor (Leather 2, Troll 6, Wolf 16, Lox 21, Carapace 25, Drake Saddle 20): it takes a lot off weak hits and a little off strong ones. A saddled animal is never caught by a **sneak attack** (the game's x4 hit on a creature that isn't alert). With the saddle of its own tier, a tamed animal takes about **5 hits** of its biome's strong enemy before it falls (a drake with the Drake Saddle takes about 6 Deathsquito stings).
 
@@ -171,7 +182,7 @@ Qualquer laço segura um animal já domado, de qualquer tier. O **Totem das Fera
 
 **Amarrar.** Com o laço, aperte E numa árvore ou numa peça construída para amarrar ali o animal que está na sua corda. Ele pasta a poucos metros. Se algo bater nele, ele se solta e depois volta. E num animal amarrado desamarra.
 
-**Manter em casa.** Construa um Totem das Feras. Os animais dele pastam num círculo de 8 m em volta (aparece quando você posiciona ou olha pro totem; nada dentro dele impede a construção) e os que se afastam voltam pra dentro. Aperte **E** num totem para **guardar** a sua montaria favorita dentro dele (ela precisa estar perto) e **tirar** depois em qualquer totem, com sela, estrelas, nome e vida. Outros animais domados a até 25 m do totem também podem descansar dentro dele, até **10 de cada tipo** (10 drakes, 10 lobos...; menos a favorita de outro jogador, e a sua favorita não conta); eles ficam com você, então você tira em qualquer totem. Os alforjes são esvaziados no chão antes. A janela é uma lista só: a sua favorita primeiro, destacada em dourado, depois os animais nos totens e os que estão perto dele. **Abas** mostram todos ou um tipo (com quantos daquele tipo estão guardados), e filtros mostram só 0, 1 ou 2 estrelas ou só os que brilham. Todo nome tem um botão Rename, e o elemento do drake e "glows" aparecem escritos na linha dele. Escolher outra favorita com a sua guardada no totem passa a antiga para esses outros animais.
+**Manter em casa.** Construa um Totem das Feras. Os animais dele pastam numa área em volta, de 8 m por padrão (aparece quando você posiciona ou olha pro totem, ou com a janela dele aberta; nada dentro dele impede a construção) e os que se afastam voltam pra dentro. Aperte **E** num totem para **guardar** a sua montaria favorita dentro dele (ela precisa estar perto) e **tirar** depois em qualquer totem, com sela, estrelas, nome e vida. Outros animais domados a até 25 m do totem também podem descansar dentro dele, até **10 de cada tipo** (10 drakes, 10 lobos...; menos a favorita de outro jogador, e a sua favorita não conta); eles ficam com você, então você tira em qualquer totem. Os alforjes são esvaziados no chão antes. A janela é uma lista só: a sua favorita primeiro, destacada em dourado, depois os animais nos totens e os que estão perto dele. **Abas** mostram todos ou um tipo (com quantos daquele tipo estão guardados). Dá para buscar pelo nome, ordenar (Default, Name, Stars, Kind) e filtrar por estrelas, brilho, com sela, feridos ou elemento do drake. Cada linha mostra as estrelas do animal, a barra de vida ("320/400"), o nível e a armadura da sela, e o elemento do drake na cor dele; o nome da lebre aparece na cor do pelo. Todo nome tem um botão Rename. Embaixo, **Area** define o cercado deste totem: tamanho (3 a 48 m) e formato (círculo, quadrado, pentágono ou hexágono; o formato gira junto com o totem). Escolher outra favorita com a sua guardada no totem passa a antiga para esses outros animais.
 
 **Para a luz.** Um animal que entra num totem brilha branco, vira uma bola de luz e sobe num pilar até o céu; um que sai desce do mesmo jeito. Todo mundo por perto com o mod vê e ouve.
 
@@ -180,6 +191,15 @@ Qualquer laço segura um animal já domado, de qualquer tier. O **Totem das Fera
 **Defender.** Animais domados que sabem lutar (lobo, javali, urso, asksvin, lox) atacam inimigos que chegam a 15 m, mesmo amarrados, perto de um totem ou no seu laço. Cervos, galinhas e lebres ficam longe.
 
 **Criar lebres.** Lebres domadas têm filhotes. Cada filhote nasce com uma cor de pelo própria para a vida toda: qualquer cor, clara ou forte, ou branca, cinza ou preta. De vez em quando nasce um com o pelo brilhando.
+
+> **Criar lebres, passo a passo**
+> 1. Pegue duas lebres com o laço e dome com cabrestos.
+> 2. Deixe as duas a até 60 m de um Totem de Feras, perto uma da outra. As duas precisam ser adultas.
+> 3. Dê comida na mão para cada uma: coloque qualquer comida na barra de atalhos, olhe para a lebre e aperte a tecla. A lebre só come da sua mão perto de um totem, e cada refeição vale por 10 minutos.
+> 4. Espere. Aparecem coraçõezinhos quando um filhote está a caminho, e ele nasce uns 90 segundos depois (uns 2 minutos no total). Alimente de novo para continuar.
+> 5. O filhote cresce em uns 30 minutos. Não nascem mais filhotes quando já há 12 lebres por ali.
+
+**Outros animais.** Javalis, lobos, lox, asksvins, alces e focas procriam do jeito normal do jogo depois de domados, e uma refeição da sua mão perto de um totem também conta como alimentados.
 
 **A serpente marinha.** Acerte com o Arpão Abissal e troque para o laço: a corda do arpão segura enquanto o laço está na sua mão, e o laço pega a serpente mesmo embaixo da água. Dome com um cabresto, coloque uma sela (a de couro basta; ela não aparece) e atravesse o mar montado nela. Ela precisa de peixe para manter a velocidade, e você só desce perto de terra ou de um barco.
 
@@ -214,7 +234,9 @@ Os detalhes:
 - **Sobre o mar.** O drake tem medo do mar (é da serpente) e para na beira. Dê **carne de serpente cozida** (5 minutos) ou **ensopado de serpente** (15 minutos) na mão perto de um Totem de Feras e ele ousa voar sobre água funda: um ícone mostra o tempo que falta, que só corre sobre água funda, com avisos a 1 minuto, 30 e 10 segundos. Quando a coragem acaba sobre o mar ele mergulha até as ondas e te joga na água, e depois voa baixo do seu lado enquanto você nada; ninguém monta nele ali até ele comer de novo. Chegando em terra ele volta a ser um drake normal. Se você morrer no mar com ele te seguindo, ele vai para os seus totens (como favorito, ou com os outros animais guardados, mesmo passando do limite). Configuração `11 - Drake / OverSea`: Offering (assim), Off (nunca sobre o mar) ou Free (sem limite).
 - Ovos: 35% dos drakes nascem com 1 estrela e 10% com 2. Cada estrela dá mais dano, velocidade e tempo de voo.
 
-**Animais domados mais fortes.** Um animal domado tem mais vida e bate mais forte que um selvagem da mesma espécie (mais nos tiers altos, mais com estrelas), então aguenta os inimigos do próprio bioma.
+**Animais domados mais fortes.** Um animal domado tem mais vida e bate mais forte que um selvagem da mesma espécie (mais nos tiers altos, mais com estrelas), então aguenta os inimigos do próprio bioma. Um animal domado nunca passa de 2 estrelas, como no jogo normal.
+
+**Selas** do mesmo nível empilham até 10 num slot. **Ctrl+F3** (as teclas do jogo para esconder o HUD) também esconde as etiquetas e barras do mod na tela (laço, cabo de guerra, ordens, drake); a janela do totem continua abrindo.
 
 **Selas protegem.** A sela dá armadura ao animal que a usa, como a armadura do jogador (Leather 2, Troll 6, Wolf 16, Lox 21, Carapace 25, Sela de Drake 20): tira bastante dos golpes fracos e pouco dos fortes. Um animal com sela nunca toma **ataque furtivo** (o golpe x4 do jogo numa criatura que não está em alerta). Com a sela do próprio tier, um animal domado aguenta umas **5 porradas** do inimigo forte do seu bioma antes de cair (um drake com a Sela de Drake aguenta umas 6 picadas de mosquito).
 
