@@ -112,7 +112,7 @@ The details:
 
 ### Config
 
-Edit `BepInEx/config/felih.Beastkeeper.cfg` (or press F1 in game with Configuration Manager). Only a few things are there: turning the mod on or off, the favorite mount key, whether tamed animals defend you, whether a drake flies over the sea, the camera shake, the lists of animals (for creatures from other mods) and a detailed log for bug reports.
+Edit `BepInEx/config/felih.Beastkeeper.cfg` (or press F1 in game with Configuration Manager). Only a few things are there: turning the mod on or off, the favorite mount key, whether tamed animals defend you, whether they spare your buildings (on by default: their attacks and breath never damage what players built), whether a drake flies over the sea, the camera shake, the lists of animals (for creatures from other mods) and a detailed log for bug reports.
 
 ---
 
@@ -224,7 +224,7 @@ Os detalhes:
 
 ### Configuração
 
-Edite `BepInEx/config/felih.Beastkeeper.cfg` (ou aperte F1 no jogo com o Configuration Manager). Só tem o essencial: ligar ou desligar o mod, a tecla da montaria favorita, se os animais domados defendem você, se o drake voa sobre o mar, o tremor da câmera, as listas de animais (para criaturas de outros mods) e um log detalhado para relatar erros.
+Edite `BepInEx/config/felih.Beastkeeper.cfg` (ou aperte F1 no jogo com o Configuration Manager). Só tem o essencial: ligar ou desligar o mod, a tecla da montaria favorita, se os animais domados defendem você, se eles poupam suas construções (ligado por padrão: ataques e sopro deles nunca danificam o que os jogadores construíram), se o drake voa sobre o mar, o tremor da câmera, as listas de animais (para criaturas de outros mods) e um log detalhado para relatar erros.
 
 ---
 

@@ -15,7 +15,7 @@ namespace Beastkeeper
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
-        internal static ConfigEntry<bool> Enabled, DetailedLog;
+        internal static ConfigEntry<bool> Enabled, DetailedLog, SpareBuildings;
         internal static ConfigEntry<string> Language;
 
         internal static ConfigEntry<string> ExtraAnimals, NotAnimals;
@@ -61,6 +61,7 @@ namespace Beastkeeper
             Enabled = Config.Bind("1 - General", "Enabled", true, "Turns the whole mod on or off.");
             Language = Config.Bind("1 - General", "Language", "Auto", new ConfigDescription("The language of the mod's item names and descriptions. Auto = the game's language. Included: English, German. Your own file BepInEx/config/Beastkeeper_translations/<Language>.json adds or overrides one.", new AcceptableValueList<string>("Auto", "English", "German")));
             Language.SettingChanged += (s, e) => Loc.Refresh();
+            SpareBuildings = Config.Bind("1 - General", "TamedSpareBuildings", true, "Tamed animals (drakes, wolves, lox...) never damage what players built, so their attacks and breath can't wreck your base.");
 
             ThrowRange = Bind("2 - Lasso", "ThrowRange", 14f,
                 new ConfigDescription("How far you can throw the lasso (metres).", new AcceptableValueRange<float>(4f, 40f)));
