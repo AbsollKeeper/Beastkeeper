@@ -432,7 +432,7 @@ namespace Beastkeeper
         private static void TameHover(Tameable __instance, ref string __result)
         {
             Character c = TameChar != null ? TameChar.GetValue(__instance) as Character : null;
-            __result = Mount.WithoutGameKeys(c, __result) + HoverLine(c) + Tie.HoverLine(c) + Mount.HoverLine(c) + Favorite.HoverLine(c) + TrapLine(c);
+            __result = Mount.WithoutGameKeys(c, __result) + Pairing.HoverLine(c) + HoverLine(c) + Tie.HoverLine(c) + Mount.HoverLine(c) + Favorite.HoverLine(c) + TrapLine(c);
         }
 
         [HarmonyPatch(typeof(Character), "GetHoverText"), HarmonyPostfix]
@@ -441,7 +441,7 @@ namespace Beastkeeper
             if (__instance.GetComponent<Tameable>() != null) return;   // the line comes from Tameable
             if (Plugin.Enabled.Value && __instance.IsTamed() && Halter.Wears(__instance))
                 __result += "\n<color=#d8b080>Tamed</color> (wears a halter)" + Rename.HoverLine(__instance);
-            __result += HoverLine(__instance) + Tie.HoverLine(__instance) + Mount.HoverLine(__instance) + Favorite.HoverLine(__instance) + TrapLine(__instance);
+            __result += Pairing.HoverLine(__instance) + HoverLine(__instance) + Tie.HoverLine(__instance) + Mount.HoverLine(__instance) + Favorite.HoverLine(__instance) + TrapLine(__instance);
         }
 
         private static string TrapLine(Character c)
@@ -469,6 +469,7 @@ namespace Beastkeeper
         private static void CharacterAwake(Character __instance)
         {
             if (__instance.IsPlayer()) return;
+            Herd.Attach(__instance);   // seals, seal pups and deer breed through this mod
             if (__instance.GetComponent<Tameable>() == null && __instance.GetComponent<AnimalAI>() == null && !Eligible(__instance) && !Drake.Is(__instance)) return;
             if (__instance.GetComponent<Rope>() == null) __instance.gameObject.AddComponent<Rope>();
             if (__instance.GetComponent<Mount>() == null) __instance.gameObject.AddComponent<Mount>();

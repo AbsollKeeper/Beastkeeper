@@ -22,6 +22,16 @@ namespace Beastkeeper
             return c != null && Totem.Nearest(c.transform.position, Plugin.TotemRange.Value) != null;
         }
 
+        // fighting: no healing near the totem until it is over (user, 2026-12-01)
+        internal static bool InBattle(Character c)
+        {
+            BaseAI ai = c != null ? c.GetComponent<BaseAI>() : null;
+            if (ai == null) return false;
+            if (ai.IsAlerted()) return true;
+            MonsterAI m = ai as MonsterAI;
+            return m != null && m.GetTargetCreature() != null;
+        }
+
         private static bool Ours(Character c)
         {
             return Plugin.Enabled.Value && c != null && !c.IsPlayer() && c.IsTamed() && !Sea.IsSeaMount(c);
@@ -49,7 +59,7 @@ namespace Beastkeeper
             if (dt < CheckEvery) return;
             _checked[id] = now;
             if (_checked.Count > 512) _checked.Clear();
-            if (c.IsDead() || c.GetHealth() >= c.GetMaxHealth() || !NearTotem(c)) return;
+            if (c.IsDead() || c.GetHealth() >= c.GetMaxHealth() || !NearTotem(c) || InBattle(c)) return;
             c.Heal(c.GetMaxHealth() * Mathf.Min(dt, 10f) / (HealMinutes * 60f), true);
         }
     }

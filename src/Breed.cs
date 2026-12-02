@@ -4,14 +4,14 @@ using UnityEngine;
 namespace Beastkeeper
 {
     // Hare farming. The game's hares don't breed, so this mod does it:
-    // two tamed grown hares close together, both fed by hand in the last FedMinutes, now and then make a baby.
-    // A baby is born small, in a colour of its own (picked at random, kept for life), and grows up over GrowMinutes.
-    // Only grown hares breed, and no more babies come once MaxHares hares live around there.
+    // two tamed grown hares close together become a pair and have a baby on the clock, like every other kind (Pairing).
+    // A baby is born small, in a colour of its own (picked at random, kept for life), and grows up over GrowMinutes
+    // (50, like the game's young). Only grown hares breed, and no more babies come once MaxHares live around there.
     // The colour and the size are only seen by players with the mod; for the others it is a plain hare.
     internal static class Breed
     {
-        private const float FedMinutes = 10f, PregnantSeconds = 90f, GrowMinutes = 30f, CheckEvery = 10f, Chance = 0.3f;
-        private const int MaxHares = 12;
+        private const float PregnantSeconds = 60f, GrowMinutes = 50f, CheckEvery = 10f, CountRange = 10f;
+        private const int MaxHares = 10;
         internal static readonly int ColorKey = "Beastkeeper_hue".GetStableHashCode();
         internal static readonly int SatKey = "Beastkeeper_sat".GetStableHashCode();   // how strong the colour is (0 = white, grey or black)
         internal static readonly int ValKey = "Beastkeeper_val".GetStableHashCode();   // how light the fur is (1 = as light as a wild hare)
@@ -37,11 +37,10 @@ namespace Beastkeeper
             return Mathf.Clamp01((Now() - born) / (GrowMinutes * 60f));
         }
 
-        private static bool Ready(Character c)
+        internal static bool GrownHare(Character c)
         {
             ZNetView nv = Leash.View(c);
-            if (c == null || c.IsDead() || !c.IsTamed() || nv == null || !nv.IsValid()) return false;
-            return Grown(nv.GetZDO()) >= 1f && Feed.FedWithin(c, FedMinutes * 60f);
+            return c != null && !c.IsDead() && c.IsTamed() && IsHare(c) && nv != null && nv.IsValid() && Grown(nv.GetZDO()) >= 1f;
         }
 
         // runs on the game that owns the hare
@@ -54,20 +53,12 @@ namespace Beastkeeper
                 if (Now() >= due) { z.Set(DueKey, 0f); Birth(c); }
                 return;
             }
-            if (!Ready(c) || Random.value > Chance) return;
-            Character partner = null;
+            if (!GrownHare(c)) return;
             int around = 0;
             foreach (Character o in Character.GetAllCharacters())
-            {
-                if (o == null || o == c || !IsHare(o) || o.IsDead()) continue;
-                float d = Vector3.Distance(o.transform.position, c.transform.position);
-                if (d < 30f) around++;
-                if (d < 4f && partner == null && Ready(o)) partner = o;
-            }
-            if (partner == null || around + 1 >= MaxHares) return;
-            z.Set(DueKey, Now() + PregnantSeconds);
-            Effect("m_loveEffects", c.transform.position);
-            Plugin.Debug("[breed] " + c.name + " and a partner: a baby on the way (" + (around + 1) + " hares around)");
+                if (o != null && IsHare(o) && !o.IsDead() && Vector3.Distance(o.transform.position, c.transform.position) < CountRange) around++;
+            if (Pairing.Tick(c, nv, CheckEvery, GrownHare, around >= MaxHares))
+                z.Set(DueKey, Now() + PregnantSeconds);
         }
 
         private static void Birth(Character mother)
@@ -105,7 +96,7 @@ namespace Beastkeeper
         }
 
         // the boar's own love hearts and birth puff
-        private static void Effect(string field, Vector3 at)
+        internal static void Effect(string field, Vector3 at)
         {
             GameObject boar = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab("Boar") : null;
             Procreation pr = boar != null ? boar.GetComponent<Procreation>() : null;

@@ -165,7 +165,7 @@ namespace Beastkeeper
 
             if (Plugin.CallKey.Value.MainKey == KeyCode.None || !Plugin.CallKey.Value.IsDown()) return;
             if (Chat.instance != null && Chat.instance.HasFocus()) return;
-            if (Console.IsVisible() || TextInput.IsVisible() || Menu.IsVisible() || InventoryGui.IsVisible() || Minimap.IsOpen() || TotemWindow.Open) return;
+            if (Console.IsVisible() || TextInput.IsVisible() || Menu.IsVisible() || InventoryGui.IsVisible() || Minimap.IsOpen() || TotemWindow.Open || UnifiedPopup.IsVisible()) return;
             if (p.IsDead() || p.InCutscene() || p.IsTeleporting()) return;
 
             GameObject hover = p.GetHoverObject();
@@ -196,6 +196,25 @@ namespace Beastkeeper
                 p.Message(MessageHud.MessageType.Center, Mount.Rideable(c) ? "Put a saddle on " + name + " first." : name + " can't be ridden.");
                 return;
             }
+            // You already have a favorite (user, 2026-12-01): ask before replacing it
+            Template current = Get(p);
+            if (current != null)
+            {
+                UnifiedPopup.Push(new YesNoPopup("Favorite mount",
+                    "Make " + name + " your favorite mount instead of " + current.Name() + "?", () =>
+                    {
+                        UnifiedPopup.Pop();
+                        if (c != null && !c.IsDead() && Player.m_localPlayer == p && !IsFavorite(c)) MakeFavorite(p, c);
+                    }, () => UnifiedPopup.Pop(), false));
+                return;
+            }
+            MakeFavorite(p, c);
+        }
+
+        private static void MakeFavorite(Player p, Character c)
+        {
+            string name = c.GetHoverName();
+            if (!CanBeFavorite(c)) return;
             ZNetView nv = Leash.View(c);
             string moved = null;
             if (Stored(p))

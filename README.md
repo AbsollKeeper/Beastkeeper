@@ -63,7 +63,11 @@ Any lasso holds an animal that is already tamed, whatever its tier. The **Beast 
 
 **Into the light.** An animal going into a totem shines white, shrinks into a ball of light and rises in a pillar to the sky; one coming out comes down the same way. Everyone nearby with the mod sees and hears it.
 
-**Heal.** Tamed animals heal only within 60 m of a Beast Totem: on their own (from nothing to full in 5 minutes), or faster when you feed one any food by hand (25–40% of its health over 10 seconds, more for better food). Away from a totem they don't heal and won't eat from your hand: bring them home.
+**Heal.** Tamed animals heal only within 60 m of a Beast Totem: on their own (from nothing to full in 5 minutes), or faster when you feed one by hand (25–40% of its health over 10 seconds, more for better food). They don't heal while they fight. Away from a totem they don't heal and won't eat from your hand: bring them home.
+
+**Food.** Each kind eats its own food: boars berries and vegetables; deer berries, vegetables and grain; hares vegetables and berries; lox grain and berries; moose vegetables and grain; hens grain and seeds; wolves and asksvin raw meat and fish; bears berries, meat, fish and honey; drakes meat and fish; seals fish. A dish counts when it is made with one of those (cooked meat or a meat stew for a wolf, bread for a hen), and so does whatever the animal eats in the wild. Hand it something else and it refuses.
+
+**The pantry.** Every Beast Totem has a pantry as big as an iron chest: open it with the **Pantry** button at the top of the totem window. Every 30 seconds, each hungry tamed animal of that totem that can breed eats one food it likes from it, as if fed by hand. Only animals out in the world eat, never the stored ones, and only while a player is around (the game only runs the land near players). Taking a totem down leaves the food from its pantry in a crate.
 
 **Defend.** Tamed animals that can fight (wolf, boar, bear, asksvin, lox) attack enemies that come within 15 m, even while tied, kept by a totem or on your lasso. Deer, hens and hares keep away.
 
@@ -72,11 +76,11 @@ Any lasso holds an animal that is already tamed, whatever its tier. The **Beast 
 > **Breed hares, step by step**
 > 1. Catch two hares with the lasso and tame them with halters.
 > 2. Keep them within 60 m of a Beast Totem, close to each other. Both must be grown.
-> 3. Feed each one by hand: put any food on your hotbar, look at the hare and press that key. A hare only eats from your hand near a totem, and a meal counts for 10 minutes.
-> 4. Wait. Hearts show when a baby is on the way, and it is born about 90 seconds later (about 2 minutes in all). Feed them again to keep going.
-> 5. The baby grows up in about 30 minutes. No more babies come once 12 hares live around there.
+> 3. Feed each one by hand (vegetables or berries): put the food on your hotbar, look at the hare and press that key. A hare only eats from your hand near a totem, and a meal counts for 10 minutes. Or fill the totem's pantry and they eat on their own.
+> 4. Wait. The two become a pair (look at one: "With a partner: 40%"). After 4 minutes together, fed and calm, hearts show, and the baby is born a minute later. Keep them fed to keep going.
+> 5. The baby grows up in 50 minutes. No more babies come once 10 hares live within 10 m.
 
-**Other animals.** Boars, wolves, lox, asksvin, moose and seals breed the game's own way once tamed, and a meal from your hand near a totem counts as fed for them too.
+**Other animals.** Boars, wolves, lox, asksvin, moose and hens breed once tamed, and so do **seals and deer**. Every kind breeds the same way, on a clock, always in pairs: two grown tamed animals of a kind close together become a pair, and while both are fed (in the last 10 minutes), calm and above half health, a baby comes after 4 minutes together plus a minute of pregnancy (lox 4 + 2). One baby per pair at a time; no chance involved. The game's own limit of animals around still applies (boar and moose 5, wolf and lox 4, hen and asksvin 10; seals and deer 5). The young grow up in 50 minutes (lox calves 100). A seal has the game's own seal pup, which grows into a seal; a deer has a fawn at half size that grows to full size. Babies can't be ridden until they are grown.
 
 **The sea serpent.** Hit it with the Abyssal Harpoon, then switch to the lasso: the harpoon line holds while the lasso is in your hand, and the loop catches the serpent even under the water. Tame it with a halter, put a saddle on it (Leather is enough; it doesn't show) and ride it across the sea. It needs fish to keep its speed, and you can only get off near land or a ship.
 
@@ -186,7 +190,11 @@ Qualquer laço segura um animal já domado, de qualquer tier. O **Totem das Fera
 
 **Para a luz.** Um animal que entra num totem brilha branco, vira uma bola de luz e sobe num pilar até o céu; um que sai desce do mesmo jeito. Todo mundo por perto com o mod vê e ouve.
 
-**Curar.** Animais domados só se curam a até 60 m de um Totem de Feras: sozinhos (de zero a cheio em 5 minutos), ou mais rápido quando você dá qualquer comida na mão (25–40% da vida em 10 segundos, mais com comida melhor). Longe de um totem eles não se curam nem comem da sua mão: leve-os para casa.
+**Curar.** Animais domados só se curam a até 60 m de um Totem de Feras: sozinhos (de zero a cheio em 5 minutos), ou mais rápido quando você dá comida na mão (25–40% da vida em 10 segundos, mais com comida melhor). Eles não se curam enquanto lutam. Longe de um totem eles não se curam nem comem da sua mão: leve-os para casa.
+
+**Comida.** Cada tipo come a sua comida: javalis frutinhas e vegetais; cervos frutinhas, vegetais e grãos; lebres vegetais e frutinhas; lox grãos e frutinhas; alces vegetais e grãos; galinhas grãos e sementes; lobos e asksvins carne e peixe crus; ursos frutinhas, carne, peixe e mel; drakes carne e peixe; focas peixe. Um prato vale quando é feito com uma dessas coisas (carne assada ou ensopado de carne para o lobo, pão para a galinha), e o que o animal come na natureza também vale. Se você der outra coisa, ele recusa.
+
+**A despensa.** Todo Totem de Feras tem uma despensa do tamanho de um baú de ferro: abra pelo botão **Pantry** no alto da janela do totem. A cada 30 segundos, cada animal domado daquele totem que pode procriar e está com fome come dela uma comida que ele aceita, como se fosse na mão. Só comem os animais soltos no mundo, nunca os guardados, e só com um jogador por perto (o jogo só roda a área perto dos jogadores). Desmontar o totem deixa a comida da despensa numa caixa.
 
 **Defender.** Animais domados que sabem lutar (lobo, javali, urso, asksvin, lox) atacam inimigos que chegam a 15 m, mesmo amarrados, perto de um totem ou no seu laço. Cervos, galinhas e lebres ficam longe.
 
@@ -195,11 +203,11 @@ Qualquer laço segura um animal já domado, de qualquer tier. O **Totem das Fera
 > **Criar lebres, passo a passo**
 > 1. Pegue duas lebres com o laço e dome com cabrestos.
 > 2. Deixe as duas a até 60 m de um Totem de Feras, perto uma da outra. As duas precisam ser adultas.
-> 3. Dê comida na mão para cada uma: coloque qualquer comida na barra de atalhos, olhe para a lebre e aperte a tecla. A lebre só come da sua mão perto de um totem, e cada refeição vale por 10 minutos.
-> 4. Espere. Aparecem coraçõezinhos quando um filhote está a caminho, e ele nasce uns 90 segundos depois (uns 2 minutos no total). Alimente de novo para continuar.
-> 5. O filhote cresce em uns 30 minutos. Não nascem mais filhotes quando já há 12 lebres por ali.
+> 3. Dê comida na mão para cada uma (vegetais ou frutinhas): coloque a comida na barra de atalhos, olhe para a lebre e aperte a tecla. A lebre só come da sua mão perto de um totem, e cada refeição vale por 10 minutos. Ou encha a despensa do totem e elas comem sozinhas.
+> 4. Espere. As duas formam um par (olhe para uma: "With a partner: 40%"). Depois de 4 minutos juntas, alimentadas e calmas, aparecem coraçõezinhos, e o filhote nasce um minuto depois. Mantenha as duas alimentadas para continuar.
+> 5. O filhote cresce em 50 minutos. Não nascem mais filhotes quando já há 10 lebres a até 10 m.
 
-**Outros animais.** Javalis, lobos, lox, asksvins, alces e focas procriam do jeito normal do jogo depois de domados, e uma refeição da sua mão perto de um totem também conta como alimentados.
+**Outros animais.** Javalis, lobos, lox, asksvins, alces e galinhas procriam depois de domados, e **focas e cervos** também. Todos procriam do mesmo jeito, por tempo, sempre em pares: dois adultos domados do mesmo tipo perto um do outro formam um par e, enquanto os dois estão alimentados (nos últimos 10 minutos), calmos e com mais da metade da vida, um filhote vem depois de 4 minutos juntos mais um minuto de gestação (lox 4 + 2). Um filhote por par de cada vez, sem sorteio. O limite do jogo de animais por perto continua valendo (javali e alce 5, lobo e lox 4, galinha e asksvin 10; focas e cervos 5). Os filhotes crescem em 50 minutos (o filhote de lox em 100). A foca tem o filhote de foca do próprio jogo, que cresce até virar foca; o cervo tem um filhote com metade do tamanho que cresce até o tamanho normal. Filhotes não podem ser montados até crescerem.
 
 **A serpente marinha.** Acerte com o Arpão Abissal e troque para o laço: a corda do arpão segura enquanto o laço está na sua mão, e o laço pega a serpente mesmo embaixo da água. Dome com um cabresto, coloque uma sela (a de couro basta; ela não aparece) e atravesse o mar montado nela. Ela precisa de peixe para manter a velocidade, e você só desce perto de terra ou de um barco.
 

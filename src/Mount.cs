@@ -1082,6 +1082,7 @@ namespace Beastkeeper
         internal static bool Rideable(Character c)
         {
             string prefab = Utils.GetPrefabName(c.gameObject);
+            if (Herd.Young(c)) return false;   // a fawn or seal pup still growing
             foreach (string part in (Plugin.NotRideable.Value ?? "").Split(','))
                 if (string.Equals(part.Trim(), prefab, System.StringComparison.OrdinalIgnoreCase)) return false;
             return true;

@@ -302,6 +302,7 @@ namespace Beastkeeper
         private static void RegisterPrefab(ZNetScene __instance)
         {
             GameObject p = Prefab();
+            Pantry.Dress(p);
             if (!__instance.m_prefabs.Contains(p)) __instance.m_prefabs.Add(p);
             var named = AccessTools.Field(typeof(ZNetScene), "m_namedPrefabs").GetValue(__instance) as Dictionary<int, GameObject>;
             if (named != null) named[PrefabName.GetStableHashCode()] = p;
@@ -373,6 +374,7 @@ namespace Beastkeeper
             piece.m_category = Piece.PieceCategory.Misc;
             piece.m_groundOnly = false;
             root.AddComponent<Totem>();
+            Pantry.AddTo(root, nv);   // its pantry (user, 2026-12-01)
             return root;
         }
 
@@ -460,8 +462,14 @@ namespace Beastkeeper
         private void Awake()
         {
             _nv = GetComponent<ZNetView>();
-            if (_nv != null && _nv.GetZDO() != null) All.Add(this);
+            if (_nv != null && _nv.GetZDO() != null)
+            {
+                All.Add(this);
+                InvokeRepeating("FeedFromPantry", Random.Range(5f, 15f), Pantry.EverySeconds);
+            }
         }
+
+        private void FeedFromPantry() { Pantry.Feed(this, _nv); }
 
         private void OnDestroy() { All.Remove(this); }
 
@@ -524,7 +532,7 @@ namespace Beastkeeper
             int n = 0;
             foreach (Character c in Character.GetAllCharacters())
                 if (c != null && !c.IsPlayer() && c.IsTamed() && Vector3.Distance(c.transform.position, transform.position) <= Plugin.TotemRange.Value) n++;
-            return "Beast Totem\n<color=#d8b080>" + n + " tamed animal" + (n == 1 ? "" : "s") + " around</color>\n<color=#b8b0a0>" + ShapeNames[Shape] + ", " + Mathf.RoundToInt(Radius) + " m</color>\n[<color=yellow><b>E</b></color>] Open" + Favorite.TotemLine();
+            return "Beast Totem\n<color=#d8b080>" + n + " tamed animal" + (n == 1 ? "" : "s") + " around</color>\n<color=#b8b0a0>" + ShapeNames[Shape] + ", " + Mathf.RoundToInt(Radius) + " m</color>\n<color=#b8b0a0>Pantry: " + Pantry.Count(this) + " food</color>\n[<color=yellow><b>E</b></color>] Open" + Favorite.TotemLine();
         }
 
         // E opens the totem window (store your favorite, take it out)

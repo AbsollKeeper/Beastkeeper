@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Beastkeeper
 {
-    // Feeding by hand: look at a tamed animal near a Beast Totem (see Rest) and use any food from your hotbar: it eats
+    // Feeding by hand: look at a tamed animal near a Beast Totem (see Rest) and use a food it eats (see Food): it eats
     // from your hand and heals 25% to 40% of its health. It also counts as fed, so the game's tamed animals can
     // breed and hares breed too (see Breed). Each animal eats once every HandFeedCooldown seconds, from anyone.
     // Wild animals can't be fed by hand: they are tamed only with a halter.
@@ -34,13 +34,26 @@ namespace Beastkeeper
             return Now() - at <= seconds;
         }
 
-        // any food: things you can eat, and whatever this animal eats on its own (raw meat for a wolf...)
-        private static bool IsFood(Character c, ItemDrop.ItemData item)
+        // fed lately: by hand, from a totem's pantry, or the game's own way (it ate something off the ground)
+        internal static bool Fed(Character c, float seconds = 600f)
         {
-            ItemDrop.ItemData.SharedData sh = item.m_shared;
-            if (sh.m_itemType == ItemDrop.ItemData.ItemType.Consumable && (sh.m_food > 0f || sh.m_foodStamina > 0f || sh.m_foodEitr > 0f)) return true;
-            MonsterAI ai = c.GetComponent<MonsterAI>();
-            return ai != null && ai.m_consumeItems != null && ai.m_consumeItems.Exists(f => f != null && f.m_itemData.m_shared.m_name == sh.m_name);
+            if (FedWithin(c, seconds)) return true;
+            Tameable t = c != null ? c.GetComponent<Tameable>() : null;
+            return t != null && t.IsTamed() && !t.IsHungry();
+        }
+
+        // simple food (berries) heals a quarter of its health; hearty food (a good meal) up to 40%
+        private static float HealFor(Character c, ItemDrop.ItemData item)
+        {
+            return c.GetMaxHealth() * Mathf.Lerp(HealLow, HealHigh, Mathf.InverseLerp(10f, 60f, item.m_shared.m_food));
+        }
+
+        // a totem's pantry feeds it (see Pantry); the item is already taken out
+        internal static void FromPantry(Character c, ItemDrop.ItemData item)
+        {
+            ZNetView nv = Leash.View(c);
+            if (nv == null || !nv.IsValid()) return;
+            nv.InvokeRPC(Rpc, HealFor(c, item));
         }
 
         [HarmonyPatch(typeof(Humanoid), "UseItem"), HarmonyPrefix]
@@ -53,7 +66,7 @@ namespace Beastkeeper
             GameObject hover = p.GetHoverObject();
             Character c = hover != null ? hover.GetComponentInParent<Character>() : null;
             if (c == null || c.IsPlayer() || c.IsDead() || !c.IsTamed() || !Leash.Eligible(c) || Sea.IsSeaMount(c)) return true;
-            if (!IsFood(c, item)) return true;   // not food: let the game (or other mods) handle the item
+            if (!Food.IsFood(c, item)) return true;   // not food: let the game (or other mods) handle the item
             ZNetView nv = Leash.View(c);
             if (nv == null || !nv.IsValid()) return true;
 
@@ -64,15 +77,19 @@ namespace Beastkeeper
                 p.Message(MessageHud.MessageType.Center, name + " eats from your hand only near a Beast Totem.");
                 return false;
             }
+            // each kind eats its own food (Food): a wolf meat and fish, a hen grain...
+            if (!Food.Accepts(c, item))
+            {
+                p.Message(MessageHud.MessageType.Center, name + " won't eat that. Offer proper food.");   // not what it eats (user: don't give it away)
+                return false;
+            }
             float wait = nv.GetZDO().GetFloat(FedAtKey, -9999f) + Plugin.HandFeedCooldown.Value - Now();
             if (wait > 0f)
             {
                 p.Message(MessageHud.MessageType.Center, name + " isn't hungry yet (" + Mathf.CeilToInt(wait) + " s).");
                 return false;
             }
-            // simple food (berries) heals a quarter of its health; hearty food (a good meal) up to 40%
-            float share = Mathf.Lerp(HealLow, HealHigh, Mathf.InverseLerp(10f, 60f, item.m_shared.m_food));
-            float heal = c.GetMaxHealth() * share;
+            float heal = HealFor(c, item);
             float missing = c.GetMaxHealth() - c.GetHealth();
             float sea = Drake.Is(c) ? SeaCourage.FoodSeconds(item) : 0f;   // serpent gives a drake courage over the sea
             float had = sea > 0f ? SeaCourage.Left(c) : 0f;
@@ -107,7 +124,7 @@ namespace Beastkeeper
             for (int i = 0; i < steps; i++)
             {
                 if (c == null || c.IsDead()) yield break;
-                if (c.GetHealth() < c.GetMaxHealth()) c.Heal(total / steps, i == 0);
+                if (c.GetHealth() < c.GetMaxHealth() && !Rest.InBattle(c)) c.Heal(total / steps, i == 0);   // not while it fights
                 yield return new WaitForSeconds(HealSeconds / steps);
             }
         }

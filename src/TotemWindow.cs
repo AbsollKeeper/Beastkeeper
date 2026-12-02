@@ -268,26 +268,29 @@ namespace Beastkeeper
                 Refresh(p);
             }
             Styles();
+            Skin.Push();   // our scrollbar and text field while this window draws (7b)
             float s = Screen.height / 1080f;
             Matrix4x4 old = GUI.matrix;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(s, s, 1f));
             float sw = Screen.width / s, sh = Screen.height / s;
             Rect win = new Rect((sw - W) / 2f, (sh - H) / 2f, W, H);
-            GUI.Box(win, GUIContent.none, _bg);
-            GUI.Box(win, GUIContent.none, _bg);
+            Skin.Back(win);   // textured back (7b step 3)
 
             GUILayout.BeginArea(new Rect(win.x + 20, win.y + 14, W - 40, H - 28));
             GUILayout.BeginHorizontal();
             GUILayout.Label(Loc.Text("$beastkeeper_totem"), _title);
             GUILayout.FlexibleSpace();
             // a page of short tips instead of the list (user, 2026-11-17); "?" again or Back returns
+            // the totem's pantry: food the animals that breed eat when hungry (user, 2026-12-01)
+            if (GUILayout.Button("Pantry (" + Pantry.Count(_totem) + ")", _close, GUILayout.Width(120))) { Totem t = _totem; Close(); Pantry.Open(t, p); GUILayout.EndHorizontal(); GUILayout.EndArea(); Skin.Pop(); GUI.matrix = old; return; }
+            GUILayout.Space(4);
             if (GUILayout.Button("?", _help ? _tabOn : _close, GUILayout.Width(32))) { _help = !_help; _scroll = Vector2.zero; }
             GUILayout.Space(4);
             if (GUILayout.Button("X", _close, GUILayout.Width(32))) Close();
             GUILayout.EndHorizontal();
             GUILayout.Space(6);
 
-            if (_help) { Help(); GUILayout.EndArea(); GUI.matrix = old; return; }
+            if (_help) { Help(); GUILayout.EndArea(); Skin.Pop(); GUI.matrix = old; return; }
 
             Tabs(W - 40);
             Filters();
@@ -341,6 +344,7 @@ namespace Beastkeeper
             GUILayout.Label("Tamed animals within " + (int)Favorite.StoreRangeShown + " m of the totem can rest inside it, up to " + Favorite.StableMax
                 + " of each kind (your favorite doesn't count). They stay with you: take them out at any totem. Saddle bags are emptied on the ground first.", _small);
             GUILayout.EndArea();
+            Skin.Pop();
             GUI.matrix = old;
         }
 
@@ -374,7 +378,7 @@ namespace Beastkeeper
             GUILayout.Label(txt, _hpText, GUILayout.Width(66), GUILayout.Height(20));
             Rect r = GUILayoutUtility.GetRect(84, 20, GUILayout.Width(84), GUILayout.Height(20));
             if (Event.current.type != EventType.Repaint) return;
-            Rect bar = new Rect(r.x + 2, r.y + 8, r.width - 4, 8);   // 2 px lower, in line with the "320/400" text (user, 2026-12-01)
+            Rect bar = new Rect(r.x + 2, r.y + 9, r.width - 4, 8);   // 3 px lower than at first, in line with the "320/400" text (user, 2026-12-01, twice)
             Color was = GUI.color;
             GUI.color = new Color(0.05f, 0.045f, 0.04f, 0.95f);
             GUI.DrawTexture(new Rect(bar.x - 1, bar.y - 1, bar.width + 2, bar.height + 2), Texture2D.whiteTexture);
@@ -456,7 +460,10 @@ namespace Beastkeeper
             HelpPart("Taming", "Food alone tames nothing. Look at an animal on your lasso and press a halter's hotbar key: it is tamed at once. With the lasso, E on a tree or a wall ties it there.");
             HelpPart("Riding", "Look at a tamed animal and press a saddle's hotbar key. E gets on and off, Shift + E renames it, Alt + E takes the saddle off. Deer and lox carry bags: hold E. While riding, " + orders + " opens the orders wheel.");
             HelpPart("Your favorite mount", "Look at a saddled animal and press " + fav + ". Then " + fav + " anywhere calls it to your side. If it dies, it comes back at a Beast Totem for a few trophies of its kind.");
-            HelpPart("The Beast Totem", "Tamed animals graze in its circle and come back when they stray. Store up to 10 of each kind inside and take them out at any totem. Tamed animals heal only near a totem: on their own (fully in 5 minutes), or faster when you feed one any food by hand.");
+            HelpPart("The Beast Totem", "Tamed animals graze in its circle and come back when they stray. Store up to 10 of each kind inside and take them out at any totem. Tamed animals heal only near a totem: on their own (fully in 5 minutes), or faster when you feed one by hand.");
+            HelpPart("Food", "Each kind eats its own food: boars berries and vegetables, deer also grain, hares vegetables and berries, lox grain and berries, moose vegetables and grain, hens grain and seeds, wolves and asksvin meat and fish, bears berries, meat, fish and honey, drakes meat and fish, seals fish. Dishes made with those count too, and so does what the animal eats in the wild.");
+            HelpPart("Breeding", "Two grown tamed animals of a kind, close together, become a pair. While both are fed, calm and above half health, a baby comes after about 5 minutes (lox 6). One baby per pair at a time. The young grow up in 50 minutes (lox calves 100). Look at an animal to see how its pair is doing.");
+            HelpPart("The pantry", "Each totem has a pantry as big as an iron chest: the Pantry button at the top. Hungry animals of that totem that can breed eat from it on their own, one food they like at a time, while you are around. Stored animals don't eat.");
             HelpPart("Drakes", "After Moder dies, her eggs can hatch. Lay one on the ground and make it an offering of something that carries an element: the cold of frost, the heat of fire, the foulness of a swamp, the weight of stone or the roar of a storm. What you offer, it becomes. Then keep it warm by a fire. A grown drake takes the Drake Saddle and flies.");
             HelpPart("Drake nests", "Two grown drakes near a straw rug lay an egg on it every few days. Look at the rug to see how the nest is doing. Laid eggs can't summon Moder.");
             GUILayout.EndScrollView();
@@ -509,8 +516,11 @@ namespace Beastkeeper
             _search = GUILayout.TextField(_search ?? "", 24, _field, GUILayout.Width(200), GUILayout.Height(26));
             if (_search != was) _scroll = Vector2.zero;
             if (GUILayout.Button("X", _tiny, GUILayout.Width(28), GUILayout.Height(26))) { _search = ""; GUI.FocusControl(null); _scroll = Vector2.zero; }
-            GUILayout.Space(12);
-            GUILayout.Label("Sort:", _small, GUILayout.ExpandWidth(false));
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+            // the sort on a line of its own: next to the search it ran past the window (user, 2026-12-01)
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Sort:", _small, GUILayout.Width(54));
             for (int i = 0; i < SortNames.Length; i++)
                 if (GUILayout.Button(SortNames[i], _sort == i ? _tabOn : _tabOff, GUILayout.ExpandWidth(false))) { _sort = i; _scroll = Vector2.zero; }
             GUILayout.FlexibleSpace();
