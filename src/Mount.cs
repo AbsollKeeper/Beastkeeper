@@ -1824,7 +1824,7 @@ namespace Beastkeeper
             if (!Rideable(c)) return worn + " (can't be ridden)\n[<color=yellow><b>" + OffKey(c) + "</b></color>] Take the saddle off";
             long rider = RiderOf(c);
             if (rider != 0L && Leash.FindPlayer(rider) != null) return worn + " (ridden)";
-            string s = worn + "\n[<color=yellow><b>E</b></color>] Ride";
+            string s = worn + (Tie.CanTake(Player.m_localPlayer, c) ? "" : "\n[<color=yellow><b>E</b></color>] Ride");
             if (Bags.IsPacker(c)) s += "\n[<color=yellow><b>Hold E</b></color>] Saddle bags";
             if (c.GetComponent<Tameable>() != null || Rename.Ours(c)) s += "\n[<color=yellow><b>Shift + E</b></color>] Rename";
             return s + "\n[<color=yellow><b>" + OffKey(c) + "</b></color>] Take the saddle off";

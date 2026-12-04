@@ -54,11 +54,16 @@ namespace Beastkeeper
                 return;
             }
             if (!GrownHare(c)) return;
+            if (Pairing.Tick(c, nv, CheckEvery, GrownHare, Full(c)))
+                z.Set(DueKey, Now() + PregnantSeconds);
+        }
+
+        internal static bool Full(Character c)
+        {
             int around = 0;
             foreach (Character o in Character.GetAllCharacters())
                 if (o != null && IsHare(o) && !o.IsDead() && Vector3.Distance(o.transform.position, c.transform.position) < CountRange) around++;
-            if (Pairing.Tick(c, nv, CheckEvery, GrownHare, around >= MaxHares))
-                z.Set(DueKey, Now() + PregnantSeconds);
+            return around >= MaxHares;
         }
 
         private static void Birth(Character mother)

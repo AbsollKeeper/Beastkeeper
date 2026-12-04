@@ -432,7 +432,13 @@ namespace Beastkeeper
         private static void TameHover(Tameable __instance, ref string __result)
         {
             Character c = TameChar != null ? TameChar.GetValue(__instance) as Character : null;
-            __result = Mount.WithoutGameKeys(c, __result) + Pairing.HoverLine(c) + HoverLine(c) + Tie.HoverLine(c) + Mount.HoverLine(c) + Favorite.HoverLine(c) + TrapLine(c);
+            __result = Mount.WithoutGameKeys(c, __result);
+            if (Plugin.Enabled.Value && Tie.CanTake(Player.m_localPlayer, c))   // E takes it on the lasso: no "Pet" line
+            {
+                string pet = Localization.instance.Localize("$hud_pet");
+                __result = string.Join("\n", System.Array.FindAll(__result.Split('\n'), l => !l.Contains("] " + pet)));
+            }
+            __result += Pairing.HoverLine(c) + HoverLine(c) + Tie.HoverLine(c) + Mount.HoverLine(c) + Favorite.HoverLine(c) + TrapLine(c);
         }
 
         [HarmonyPatch(typeof(Character), "GetHoverText"), HarmonyPostfix]

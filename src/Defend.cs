@@ -145,7 +145,7 @@ namespace Beastkeeper
                 Vector3 at = post.HasValue ? post.Value : c.transform.position;
                 Vector3 d = o.transform.position - at;
                 d.y = 0f;
-                float dist = d.magnitude - (post.HasValue ? Tie.Length : 0f);
+                float dist = d.magnitude - (post.HasValue ? Tie.Reach(c) : 0f);
                 if (!post.HasValue && !fromSpot) dist = Mathf.Min(dist, Flat(o.transform.position, anchor));   // near whoever it keeps to
                 if (dist <= range) { l.Threat = true; break; }
             }

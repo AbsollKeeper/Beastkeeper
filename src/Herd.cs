@@ -47,6 +47,9 @@ namespace Beastkeeper
             return nv != null && nv.IsValid() && Breed.Grown(nv.GetZDO()) < 1f;
         }
 
+        // for the logs: hares have their own growing time
+        internal static float GrownFraction(Character c, ZDO z) { return Breed.IsHare(c) ? Breed.Grown(z) : Grown(z); }
+
         private static float Grown(ZDO z)
         {
             float born = z.GetFloat(Breed.BornKey, 0f);
@@ -80,6 +83,17 @@ namespace Beastkeeper
                 return;
             }
             if (!Adult(c)) return;
+            int around = Around(c, k);
+            if (Pairing.Tick(c, nv, CheckEvery, o => Adult(o) && KindOf(o) == k, around >= MaxAround))
+            {
+                z.Set(DueKey, Breed.Now() + PregnantSeconds);
+                Plugin.Debug("[herd] " + k + " pregnant (" + around + " around)");
+            }
+        }
+
+        // its kind and the young around it
+        private static int Around(Character c, string k)
+        {
             int around = 0;
             foreach (Character o in Character.GetAllCharacters())
             {
@@ -87,12 +101,10 @@ namespace Beastkeeper
                 string ok = KindOf(o);
                 if ((ok == k || (k == "Seal" && ok == "Seal_Pup")) && Vector3.Distance(o.transform.position, c.transform.position) < CountRange) around++;
             }
-            if (Pairing.Tick(c, nv, CheckEvery, o => Adult(o) && KindOf(o) == k, around >= MaxAround))
-            {
-                z.Set(DueKey, Breed.Now() + PregnantSeconds);
-                Plugin.Debug("[herd] " + k + " pregnant (" + around + " around)");
-            }
+            return around;
         }
+
+        internal static bool Full(Character c) { return Around(c, KindOf(c)) >= MaxAround; }
 
         private static void Birth(Character mother, string kind)
         {
@@ -106,7 +118,7 @@ namespace Beastkeeper
             if (baby == null) return;
             Leash.View(baby).GetZDO().Set(Breed.BornKey, Breed.Now());
             Breed.Effect("m_birthEffects", at);
-            Plugin.Debug("[herd] a baby " + kind + " is born");
+            Plugin.Debug("[herd] a baby " + kind + " is born, scale " + baby.transform.localScale.x.ToString("0.00") + ", grown " + Mathf.RoundToInt(Grown(Leash.View(baby).GetZDO()) * 100f) + "%, look " + (baby.GetComponent<HerdLook>() != null ? "yes" : "NO"));
         }
 
         // the pup is grown: a tamed seal takes its place, with its home and level

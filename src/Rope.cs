@@ -138,7 +138,7 @@ namespace Beastkeeper
                 if (_line == null) _line = NewLine(transform, "Beastkeeper_Rope");
                 _line.enabled = true;
                 _line.startWidth = _line.endWidth = Plugin.RopeWidth.Value;
-                Lay(_line, post, neck, Tie.Length + 0.5f - d);
+                Lay(_line, post, neck, Tie.Reach(_char) + 0.5f - d);
                 return;
             }
             if (id == 0L || _holder == null || _char == null || _char.IsDead())

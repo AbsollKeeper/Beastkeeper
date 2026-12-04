@@ -154,7 +154,29 @@ namespace Beastkeeper
             if (!Plugin.Enabled.Value || c == null || !c.IsTamed()) return "";
             float f = Progress(c);
             if (f < 0f) return "";
-            return "\n<color=#e8a0b0>With a partner: " + Mathf.RoundToInt(f * 100f) + "%</color>";
+            string why = Waiting(c);
+            return "\n<color=#e8a0b0>With a partner: " + Mathf.RoundToInt(f * 100f) + "%</color>" + (why != null ? "\n<color=#b8b0a0>Waiting: " + why + "</color>" : "");
+        }
+
+        // why the pair's time isn't adding up (user, 2026-12-02: stuck at 0% with food in the pantry, the herd was full)
+        private static string Waiting(Character c)
+        {
+            if (Breed.IsHare(c) ? Breed.Full(c) : Herd.Breeds(c) ? Herd.Full(c) : Full(c)) return "too many of its kind around";
+            ZDO z = Leash.View(c).GetZDO();
+            GameObject go = ZNetScene.instance != null ? ZNetScene.instance.FindInstance(MateOf(z)) : null;
+            Character mate = go != null ? go.GetComponent<Character>() : null;
+            string own = Unfit(c);
+            if (own != null) return own;
+            string theirs = mate != null ? Unfit(mate) : null;
+            return theirs != null ? "its partner: " + theirs : null;
+        }
+
+        private static string Unfit(Character c)
+        {
+            if (!Feed.Fed(c)) return "hungry";
+            BaseAI ai = c.GetComponent<BaseAI>();
+            if (ai != null && ai.IsAlerted()) return "frightened";
+            return c.GetHealth() < c.GetMaxHealth() * 0.5f ? "hurt" : null;
         }
 
         // ------------------------------------------------------------ the game's own breeders

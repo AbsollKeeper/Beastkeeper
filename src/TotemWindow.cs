@@ -220,7 +220,7 @@ namespace Beastkeeper
         {
             if (e == null) return false;
             if (_tab.Length > 0 && e.Prefab != _tab) return false;
-            if (_stars >= 0 && e.Stars != _stars) return false;
+            if (_stars >= 0 && (_stars == 2 ? e.Stars < 2 : e.Stars != _stars)) return false;   // "2" also lists more (other mods)
             if (_glowOnly && !e.Glows) return false;
             if (_saddledOnly && !e.Saddled) return false;
             if (_woundedOnly && e.Health >= 0.999f) return false;
@@ -357,9 +357,12 @@ namespace Beastkeeper
             GUILayout.BeginHorizontal(_rowBox);
             GUILayout.Label("Area:", _section, GUILayout.ExpandWidth(false));
             GUILayout.Space(6);
-            if (GUILayout.RepeatButton("-", _tabOff, GUILayout.Width(30)) && Step()) _totem.SetArea(r - 1f, shape);
+            // a click steps once; held down, it keeps stepping (plain buttons: the repeat button stopped answering, user 2026-12-02)
+            if (GUILayout.Button("-", _tabOff, GUILayout.Width(30))) Resize(r - 1f, shape);
+            Held(GUILayoutUtility.GetLastRect(), -1, r, shape);
             GUILayout.Label(Mathf.RoundToInt(r) + " m", _text, GUILayout.Width(52));
-            if (GUILayout.RepeatButton("+", _tabOff, GUILayout.Width(30)) && Step()) _totem.SetArea(r + 1f, shape);
+            if (GUILayout.Button("+", _tabOff, GUILayout.Width(30))) Resize(r + 1f, shape);
+            Held(GUILayoutUtility.GetLastRect(), 1, r, shape);
             GUILayout.Space(12);
             for (int i = 0; i < Totem.ShapeNames.Length; i++)
                 if (GUILayout.Button(Totem.ShapeNames[i], shape == i ? _tabOn : _tabOff, GUILayout.ExpandWidth(false))) _totem.SetArea(r, i);
@@ -440,14 +443,27 @@ namespace Beastkeeper
             return inside;
         }
 
-        // a held + or - steps once at once, then a few times a second
-        private static float _nextStep;
-        private static bool Step()
+        // a held + or - keeps stepping after a short wait, a few times a second
+        private static float _heldSince = -1f, _nextStep;
+        private static int _heldDir;
+
+        private static void Held(Rect rect, int dir, float r, int shape)
         {
-            if (Event.current.type != EventType.Repaint) return false;
-            if (Time.unscaledTime < _nextStep) return false;
-            _nextStep = Time.unscaledTime + 0.15f;
-            return true;
+            if (Event.current.type != EventType.Repaint) return;
+            bool down = Input.GetMouseButton(0) && rect.Contains(Event.current.mousePosition);
+            if (!down) { if (_heldDir == dir) { _heldDir = 0; _heldSince = -1f; } return; }
+            float now = Time.unscaledTime;
+            if (_heldDir != dir) { _heldDir = dir; _heldSince = now; _nextStep = now + 0.4f; return; }
+            if (now < _nextStep) return;
+            _nextStep = now + 0.15f;
+            Resize(r + dir, shape);
+        }
+
+        private static void Resize(float radius, int shape)
+        {
+            if (_totem == null) return;
+            _totem.SetArea(radius, shape);
+            Plugin.Debug("[totem] area set to " + Mathf.Clamp(Mathf.Round(radius), Totem.AreaMin, Totem.AreaMax) + " m, now reads " + _totem.Radius + " m");
         }
 
         // ---- tips: how the mod works, in a few lines each

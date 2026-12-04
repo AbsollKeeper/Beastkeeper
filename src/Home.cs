@@ -58,13 +58,14 @@ namespace Beastkeeper
         // just loaded there) the rope pulls it back, at once when it's far.
         private static void Pull(Character c, Vector3 post, Vector3 d, float dist, float dt)
         {
+            float reach = Tie.Reach(c);
             Vector3 dir = d / dist;
-            Vector3 want = post + dir * Tie.Length;
+            Vector3 want = post + dir * reach;
             Vector3 pos = c.transform.position;
-            Vector3 to = dist > Tie.Length + 6f ? want : Vector3.MoveTowards(new Vector3(pos.x, 0f, pos.z), new Vector3(want.x, 0f, want.z), 6f * dt);
+            Vector3 to = dist > reach + 6f ? want : Vector3.MoveTowards(new Vector3(pos.x, 0f, pos.z), new Vector3(want.x, 0f, want.z), 6f * dt);
             float h;
             to.y = ZoneSystem.instance != null && ZoneSystem.instance.GetSolidHeight(to, out h) ? Mathf.Max(h, pos.y - 1f) : pos.y;
-            if (dist > Tie.Length + 6f && ZoneSystem.instance != null && ZoneSystem.instance.GetSolidHeight(to, out h)) to.y = h;
+            if (dist > reach + 6f && ZoneSystem.instance != null && ZoneSystem.instance.GetSolidHeight(to, out h)) to.y = h;
             Rigidbody body = Leash.Body(c);
             if (body != null)
             {
@@ -121,13 +122,39 @@ namespace Beastkeeper
             }
             if (m.Item == null) return EatNone;
             Vector3 food = m.Item.transform.position;
-            if (tied && Flat(food, post) > Tie.Length + 1f) return EatNone;   // out of the rope's reach
+            if (tied && Flat(food, post) > Tie.Reach(c) + 1f) return EatNone;   // out of the rope's reach
             if (Flat(food, c.transform.position) > mai.m_consumeSearchRange - 1f)
             {
                 Leash.MoveTo(mai, dt, food, false);
                 return EatWalk;
             }
             return EatGame;
+        }
+
+        // ------------------------------------------------------------ movement log (DetailedLog; user 2026-12-02:
+        // "the animals' behaviour inside the totem area needs to be better, make a log to see how they move")
+        private class Seen { public string Mode; public float At; public Vector3 Pos; }
+        private static readonly Dictionary<Character, Seen> Watched = new Dictionary<Character, Seen>();
+
+        // one line when what it does changes (at most one a second) and one every 5 s
+        private static void MoveLog(Character c, string mode, Vector3 home, float edge)
+        {
+            if (!Plugin.DetailedLog.Value) return;
+            Seen s;
+            if (!Watched.TryGetValue(c, out s)) { s = new Seen { At = -99f, Pos = c.transform.position }; if (Watched.Count > 200) Watched.Clear(); Watched[c] = s; }
+            float since = Time.time - s.At;
+            if (since < (mode == s.Mode ? 5f : 1f)) return;
+            Vector3 pos = c.transform.position;
+            ZNetView nv = Leash.View(c);
+            float grown = Herd.KindOf(c) != null || Breed.IsHare(c) ? Herd.GrownFraction(c, nv.GetZDO()) : 1f;
+            Plugin.Debug("[move] t " + Time.time.ToString("0.0") + " " + Mount.Kind(c.gameObject) + "#" + nv.GetZDO().m_uid.ID + ": " + mode
+                + (mode != s.Mode && s.Mode != null ? " (was " + s.Mode + ")" : "")
+                + ", " + Flat(pos, home).ToString("0.0") + "/" + edge.ToString("0.0") + " m from home"
+                + ", moved " + (since < 30f ? Flat(pos, s.Pos).ToString("0.0") + " m in " + since.ToString("0.0") + " s" : "-")
+                + ", scale " + c.transform.localScale.x.ToString("0.00") + (grown < 1f ? ", grown " + Mathf.RoundToInt(grown * 100f) + "%" : ""));
+            s.Mode = mode;
+            s.At = Time.time;
+            s.Pos = pos;
         }
 
         private static bool Run(BaseAI ai, float dt, ref bool result)
@@ -154,7 +181,7 @@ namespace Beastkeeper
                 {
                     Vector3 post = Tie.Anchor(c), td = c.transform.position - post;
                     td.y = 0f;
-                    if (td.magnitude > Tie.Length + 0.5f) Pull(c, post, td, td.magnitude, dt);
+                    if (td.magnitude > Tie.Reach(c) + 0.5f) Pull(c, post, td, td.magnitude, dt);
                 }
                 return true;
             }
@@ -195,12 +222,16 @@ namespace Beastkeeper
             }
             if (tied && mai != null && mai.GetFollowTarget() != null) mai.SetFollowTarget(null);
 
+            // a sea mount doesn't graze or walk home: it waits where you left it (user, 2026-12-02: the serpent was
+            // stuck "coming back" to a totem)
+            if (!tied && Sea.IsSeaMount(c)) { Leash.Calm(ai); ai.StopMoving(); result = true; MoveLog(c, "sea mount: waiting", c.transform.position, 0f); return false; }
+
             bool gameTame = c.GetComponent<Tameable>() != null && !tied;
             Totem totem = tied ? null : Totem.Nearest(c.transform.position, Plugin.TotemRange.Value);
             Vector3 home;
             float radius;
             Totem area = null;   // a totem's pen: its own size and shape
-            if (tied) { home = Tie.Anchor(c); radius = Tie.Length - 1.5f; }   // the rope is Length: graze inside it
+            if (tied) { home = Tie.Anchor(c); radius = Tie.Reach(c) - 1.5f; }   // the rope is Reach: graze inside it
             else if (totem != null) { home = totem.transform.position; radius = totem.Radius; area = totem; }
             else
             {
@@ -212,20 +243,21 @@ namespace Beastkeeper
             }
 
             int eat = GoEat(mai, c, tied, home, dt);
-            if (eat == EatGame) return true;                                    // at the food: the game eats it
-            if (eat == EatWalk) { Leash.Calm(ai); result = true; return false; }   // walking to the food
+            if (eat == EatGame) { MoveLog(c, "eating", home, radius); return true; }                                    // at the food: the game eats it
+            if (eat == EatWalk) { MoveLog(c, "walking to food", home, radius); Leash.Calm(ai); result = true; return false; }   // walking to the food
 
             Vector3 d = c.transform.position - home;
             d.y = 0f;
             float dist = d.magnitude;
-            if (tied && dist > Tie.Length + 0.5f) { Pull(c, home, d, dist, dt); d = c.transform.position - home; d.y = 0f; dist = d.magnitude; }
+            if (tied && dist > Tie.Reach(c) + 0.5f) { Pull(c, home, d, dist, dt); d = c.transform.position - home; d.y = 0f; dist = d.magnitude; }
             Wander w;
             if (!States.TryGetValue(c, out w)) { w = new Wander { Until = Time.time + Random.Range(1f, 4f) }; States[c] = w; }
             if (States.Count > 200) States.Clear();
             float edge = area != null ? area.EdgeAt(c.transform.position) : radius;   // the pen's edge in its direction
             if (dist > edge + 1.5f) w.Homing = true;
             else if (dist < edge * 0.7f) w.Homing = false;
-            if (gameTame && !w.Homing && dist <= edge) return true;   // inside: back to the game's behaviour
+            if (gameTame && !w.Homing && dist <= edge) { MoveLog(c, "game's own AI", home, edge); return true; }   // inside: back to the game's behaviour
+            MoveLog(c, w.Homing ? "coming back" : w.Moving ? "grazing: walking" : "grazing: standing", home, edge);
 
             Leash.Calm(ai);
             result = true;

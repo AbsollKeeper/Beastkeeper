@@ -14,6 +14,9 @@ namespace Beastkeeper
     internal static class Tie
     {
         internal const float Length = 4f;
+
+        // a big body needs a longer rope: with 4 m a lox could not get back inside its grazing circle (user, 2026-12-02)
+        internal static float Reach(Character c) { return Length + (c != null ? Mathf.Max(0f, c.GetRadius() - 0.5f) * 2f : 0f); }
         private const float LooseSeconds = 20f;
         private static readonly int AtKey = "Beastkeeper_tie".GetStableHashCode();
         private static readonly int LooseKey = "Beastkeeper_tieLoose".GetStableHashCode();
@@ -80,7 +83,19 @@ namespace Beastkeeper
             Character c = go.GetComponentInParent<Character>();
             if (c != null && !c.IsPlayer())
             {
-                if (!IsTied(c)) return true;
+                if (!IsTied(c))
+                {
+                    // E with a lasso takes a tamed animal onto your rope, no throw needed (user, 2026-12-02)
+                    if (!CanTake(p, c)) return true;
+                    if (Leash.CountMine(p.GetPlayerID()) >= Plugin.MaxLeashed.Value)
+                    {
+                        p.Message(MessageHud.MessageType.Center, "You can't hold more than " + Plugin.MaxLeashed.Value + " animals at once.");
+                        return false;
+                    }
+                    Leash.CatchTamed(c, p);
+                    p.Message(MessageHud.MessageType.Center, c.GetHoverName() + " is on your lasso.");
+                    return false;
+                }
                 if (Leash.CountMine(p.GetPlayerID()) >= Plugin.MaxLeashed.Value)
                 {
                     p.Message(MessageHud.MessageType.Center, "You can't hold more than " + Plugin.MaxLeashed.Value + " animals at once.");
@@ -130,6 +145,14 @@ namespace Beastkeeper
             return false;
         }
 
+        // a tamed animal nobody holds or rides, while you have a lasso in hand (sea mounts keep the harpoon way)
+        internal static bool CanTake(Player p, Character c)
+        {
+            if (p == null || c == null || Lasso.Set.Equipped(p) == 0 || !c.IsTamed() || !Leash.Eligible(c) || IsTied(c)) return false;
+            ZNetView nv = Leash.View(c);
+            return nv != null && nv.IsValid() && Leash.Holder(nv) == 0L && !Mount.IsRidden(c) && !Sea.IsSeaMount(c);
+        }
+
         // hit while tied: the knot slips (runs on the game that owns the animal)
         [HarmonyPatch(typeof(Character), "RPC_Damage"), HarmonyPostfix]
         private static void Hit(Character __instance, HitData hit)
@@ -155,8 +178,9 @@ namespace Beastkeeper
 
         internal static string HoverLine(Character c)
         {
-            if (!Plugin.Enabled.Value || c == null || !IsTied(c)) return "";
+            if (!Plugin.Enabled.Value || c == null) return "";
             Player p = Player.m_localPlayer;
+            if (!IsTied(c)) return CanTake(p, c) ? "\n[<color=yellow><b>E</b></color>] Take on your lasso" : "";
             string s = "\n<color=#d8b080>Tied up</color>";
             if (p != null && Lasso.Set.Equipped(p) > 0) s += "\n[<color=yellow><b>E</b></color>] Untie";
             return s;

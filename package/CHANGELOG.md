@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.0
+
+- New setting TamedTwoStarLimit (on by default). Turn it off if another mod gives more than 2 stars: the totem then keeps and gives back the exact number. Animals already stored with the limit on stay at 2 stars. / Nova opção TamedTwoStarLimit (ligada por padrão). Desligue se outro mod dá mais de 2 estrelas: o totem então guarda e devolve o número exato. Os animais já guardados com o limite ligado continuam com 2 estrelas.
+- With the lasso in hand, E on a loose tamed animal takes it onto your rope. / Com o laço na mão, E num animal domado solto prende ele na sua corda.
+- A pair that is not getting anywhere says why: too many of its kind around, hungry, frightened or hurt. / Um par que não avança diz o motivo: bichos demais da espécie por perto, com fome, assustado ou ferido.
+- Big animals get a longer rope, so a tied lox can graze properly. / Animais grandes têm uma corda maior, e um lox amarrado pasta direito.
+- A sea serpent kept by a totem waits where you left it. / Uma serpente marinha de um totem espera onde você a deixou.
+- Fixed: the - and + buttons of the totem's area stopped working. / Corrigido: os botões - e + da área do totem tinham parado de funcionar.
+
 ## 0.10.0
 
 - Every kind breeds the same way, on a clock and always in pairs: two grown tamed animals close together, fed, calm and above half health, have a baby after 4 minutes together plus the pregnancy (1 minute, lox 2). No more chance. Look at one to see "With a partner: 40%". / Todos procriam do mesmo jeito, por tempo e sempre em pares: dois adultos domados perto um do outro, alimentados, calmos e com mais da metade da vida, têm um filhote depois de 4 minutos juntos mais a gestação (1 minuto, lox 2). Sem sorteio. Olhe para um para ver "With a partner: 40%".
